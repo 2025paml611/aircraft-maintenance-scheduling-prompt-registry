@@ -1,0 +1,3 @@
+# Data Handling Statement
+
+**Current status:** No organizational data, maintenance records, aircraft identifiers, or golden-set cases are included in this repository yet. The proposed evaluation dataset will use fictional aircraft IDs, synthetic utilization values, maintenance tasks, due windows, and resource constraints prepared for this academic exercise. Before adding data, document its provenance and review process here; exclude personal information, real aircraft identifiers, confidential maintenance records, restricted manuals, secrets, and credentials. Synthetic scheduling rules are not approved maintenance-program data or procedures and must not be used to make operational decisions.

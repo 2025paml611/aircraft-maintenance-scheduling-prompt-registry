@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1320" viewBox="0 0 1900 1320" role="img" aria-labelledby="title description">
+  <title id="title">Aircraft Maintenance Schedule Planning Assistant architecture</title>
+  <desc id="description">A staged architecture for synthetic aircraft maintenance schedule planning. A deterministic scheduler proposes candidate slots; language models organize and explain planning information, with reproducible evaluation and human review.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#2563eb"/>
+    </marker>
+    <style>
+      .title { font: 700 34px "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 18px "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .section { font: 700 22px "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .head { font: 700 21px "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .body { font: 17px "Segoe UI", Arial, sans-serif; fill: #1e293b; }
+      .small { font: 15px "Segoe UI", Arial, sans-serif; fill: #334155; }
+      .tiny { font: 14px "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .card { stroke: #cbd5e1; stroke-width: 2; rx: 18; }
+      .inner { stroke: #cbd5e1; stroke-width: 1.5; rx: 11; }
+      .flow { stroke: #334155; stroke-width: 4; fill: none; marker-end: url(#arrow); }
+      .evalflow { stroke: #2563eb; stroke-width: 4; fill: none; marker-end: url(#arrowBlue); }
+      .dashed { stroke-dasharray: 10 8; }
+    </style>
+  </defs>
+
+  <rect width="1900" height="1320" fill="#f8fafc"/>
+  <text x="55" y="62" class="title">Aircraft Maintenance Schedule Planning Assistant</text>
+  <text x="55" y="96" class="subtitle">Synthetic fleet · deterministic candidate scheduling · schema-validated model assistance</text>
+
+  <text x="55" y="153" class="section">REQUEST / INFERENCE PATH</text>
+
+  <!-- Request path stage 1 -->
+  <rect x="50" y="180" width="330" height="490" class="card" fill="#eff6ff"/>
+  <circle cx="82" cy="218" r="20" fill="#2563eb"/>
+  <text x="76" y="225" font="700 18px Segoe UI, Arial" fill="#ffffff">1</text>
+  <text x="115" y="226" class="head">Synthetic input</text>
+  <rect x="75" y="255" width="280" height="105" class="inner" fill="#ffffff"/>
+  <text x="95" y="286" class="body">
+    <tspan x="95" dy="0">Fleet status and utilization</tspan>
+    <tspan x="95" dy="25">Synthetic task requirements</tspan>
+    <tspan x="95" dy="25">Synthetic case ID</tspan>
+  </text>
+  <rect x="75" y="382" width="280" height="157" class="inner" fill="#dbeafe"/>
+  <text x="95" y="414" class="body">
+    <tspan x="95" dy="0" font-weight="700">Planning constraints</tspan>
+    <tspan x="95" dy="27">• Due windows and durations</tspan>
+    <tspan x="95" dy="27">• Skills, bays, parts, slots</tspan>
+    <tspan x="95" dy="27">• Pydantic input checks</tspan>
+  </text>
+  <text x="78" y="590" class="small">
+    <tspan x="78" dy="0">Synthetic values only;</tspan>
+    <tspan x="78" dy="22">unknown constraints stay explicit.</tspan>
+  </text>
+
+  <!-- Request path stage 2 -->
+  <rect x="420" y="180" width="350" height="490" class="card" fill="#f5f3ff"/>
+  <circle cx="452" cy="218" r="20" fill="#7c3aed"/>
+  <text x="446" y="225" font="700 18px Segoe UI, Arial" fill="#ffffff">2</text>
+  <text x="485" y="226" class="head">Prompt registry</text>
+  <text x="450" y="269" class="body">
+    <tspan x="450" dy="0">Resolve prompt ID + exact version</tspan>
+    <tspan x="450" dy="27">Render typed template variables</tspan>
+    <tspan x="450" dy="27">Load model-specific settings</tspan>
+  </text>
+  <line x1="450" y1="346" x2="740" y2="346" stroke="#c4b5fd" stroke-width="2"/>
+  <text x="450" y="378" class="small" font-weight="700">Four separate registered tasks</text>
+  <rect x="450" y="394" width="290" height="40" class="inner" fill="#ffffff"/>
+  <text x="466" y="420" class="small">1 · Normalize planning inputs</text>
+  <rect x="450" y="443" width="290" height="40" class="inner" fill="#ffffff"/>
+  <text x="466" y="469" class="small">2 · Explain computed due status</text>
+  <rect x="450" y="492" width="290" height="40" class="inner" fill="#ffffff"/>
+  <text x="466" y="518" class="small">3 · Review schedule conflicts</text>
+  <rect x="450" y="541" width="290" height="40" class="inner" fill="#ffffff"/>
+  <text x="466" y="567" class="small">4 · Draft planner handover</text>
+  <text x="450" y="619" class="tiny">YAML metadata · immutable versions · changelog</text>
+
+  <!-- Request path stage 3 -->
+  <rect x="810" y="180" width="300" height="490" class="card" fill="#ecfeff"/>
+  <circle cx="842" cy="218" r="20" fill="#0891b2"/>
+  <text x="836" y="225" font="700 18px Segoe UI, Arial" fill="#ffffff">3</text>
+  <text x="875" y="226" class="head">Model adapter</text>
+  <text x="840" y="272" class="body">
+    <tspan x="840" dy="0">Provider-neutral interface</tspan>
+    <tspan x="840" dy="27">Fixed decoding settings</tspan>
+    <tspan x="840" dy="27">Capture model / hardware /</tspan>
+    <tspan x="840" dy="24">quantization / token usage</tspan>
+  </text>
+  <rect x="840" y="390" width="240" height="55" class="inner" fill="#ffffff"/>
+  <text x="860" y="424" class="body" font-weight="700">Qwen family</text>
+  <rect x="840" y="462" width="240" height="55" class="inner" fill="#ffffff"/>
+  <text x="860" y="496" class="body" font-weight="700">DeepSeek family</text>
+  <rect x="840" y="534" width="240" height="55" class="inner" fill="#ffffff"/>
+  <text x="860" y="568" class="body" font-weight="700">gpt-oss-20b</text>
+  <text x="840" y="624" class="tiny">Only allowed open-weight models</text>
+
+  <!-- Request path stage 4 -->
+  <rect x="1150" y="180" width="340" height="490" class="card" fill="#fff7ed"/>
+  <circle cx="1182" cy="218" r="20" fill="#ea580c"/>
+  <text x="1176" y="225" font="700 18px Segoe UI, Arial" fill="#ffffff">4</text>
+  <text x="1215" y="226" class="head">Validate output</text>
+  <text x="1180" y="274" class="body">
+    <tspan x="1180" dy="0">Strict JSON parse</tspan>
+    <tspan x="1180" dy="29">Pydantic output schema</tspan>
+    <tspan x="1180" dy="29">Cross-check against scheduler</tspan>
+  </text>
+  <rect x="1180" y="383" width="280" height="74" class="inner" fill="#ffffff"/>
+  <text x="1200" y="414" class="small" font-weight="700">First-pass result recorded</text>
+  <text x="1200" y="438" class="tiny">Valid / invalid + errors</text>
+  <rect x="1180" y="472" width="280" height="88" class="inner" fill="#ffedd5"/>
+  <text x="1200" y="504" class="small" font-weight="700">If invalid: one bounded repair</text>
+  <text x="1200" y="530" class="tiny">Revalidate; keep failure visible</text>
+  <text x="1180" y="604" class="small">Never hide validation failures.</text>
+
+  <!-- Request path stage 5 -->
+  <rect x="1530" y="180" width="320" height="490" class="card" fill="#f0fdf4"/>
+  <circle cx="1562" cy="218" r="20" fill="#16a34a"/>
+  <text x="1556" y="225" font="700 18px Segoe UI, Arial" fill="#ffffff">5</text>
+  <text x="1595" y="226" class="head">Human review</text>
+  <text x="1560" y="278" class="body">
+    <tspan x="1560" dy="0">Planner verifies candidate slots</tspan>
+    <tspan x="1560" dy="30">Unknowns remain explicit</tspan>
+    <tspan x="1560" dy="30">No model-issued approval</tspan>
+  </text>
+  <rect x="1560" y="398" width="260" height="145" class="inner" fill="#dcfce7"/>
+  <text x="1580" y="432" class="small" font-weight="700">
+    <tspan x="1580" dy="0">Outside prototype scope</tspan>
+    <tspan x="1580" dy="29">• Approved maintenance intervals</tspan>
+    <tspan x="1580" dy="26">• Airworthiness findings</tspan>
+    <tspan x="1580" dy="26">• Dispatch / return-to-service</tspan>
+  </text>
+  <text x="1560" y="600" class="small">Existing approved process decides.</text>
+
+  <!-- Main flow arrows -->
+  <path d="M380 425 H410" class="flow"/>
+  <path d="M770 425 H800" class="flow"/>
+  <path d="M1110 425 H1140" class="flow"/>
+  <path d="M1490 425 H1520" class="flow"/>
+
+  <!-- Evaluation lane -->
+  <rect x="40" y="730" width="1820" height="505" rx="22" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+  <text x="70" y="777" class="section">REPRODUCIBLE EVALUATION / MODEL-SELECTION PATH</text>
+
+  <rect x="70" y="815" width="385" height="300" class="card" fill="#ffffff"/>
+  <text x="100" y="858" class="head">A · Curated golden set</text>
+  <text x="100" y="902" class="body">
+    <tspan x="100" dy="0">24 synthetic cases target</tspan>
+    <tspan x="100" dy="28">At least 6 edge / adversarial</tspan>
+    <tspan x="100" dy="28">Expected schema-valid outputs</tspan>
+    <tspan x="100" dy="28">Synthetic tasks + resource rules</tspan>
+  </text>
+  <text x="100" y="1057" class="small">Fictional IDs; no operational records</text>
+
+  <rect x="500" y="815" width="385" height="300" class="card" fill="#ffffff"/>
+  <text x="530" y="858" class="head">B · One-command runner</text>
+  <text x="530" y="902" class="body">
+    <tspan x="530" dy="0">Fixed seed / decoding settings</tspan>
+    <tspan x="530" dy="28">Prompt ID + version selection</tspan>
+    <tspan x="530" dy="28">Run each allowed model family</tspan>
+    <tspan x="530" dy="28">Reuse registry, schemas, adapters</tspan>
+  </text>
+  <text x="530" y="1057" class="small">Record exact runtime configuration</text>
+
+  <rect x="930" y="815" width="385" height="300" class="card" fill="#ffffff"/>
+  <text x="960" y="858" class="head">C · Metrics + error logs</text>
+  <text x="960" y="902" class="body">
+    <tspan x="960" dy="0">Schema validity: first / repaired</tspan>
+    <tspan x="960" dy="28">Task metrics + constraint violations</tspan>
+    <tspan x="960" dy="28">P50 / P95 latency; tokens in/out</tspan>
+    <tspan x="960" dy="28">Per-case CSV / JSON results</tspan>
+  </text>
+  <text x="960" y="1057" class="small">Annotate 2-3 representative failures</text>
+
+  <rect x="1360" y="815" width="385" height="300" class="card" fill="#ffffff"/>
+  <text x="1390" y="858" class="head">D · Selection / migration</text>
+  <text x="1390" y="902" class="body">
+    <tspan x="1390" dy="0">Compare 3 model families</tspan>
+    <tspan x="1390" dy="28">Compare one prompt version pair</tspan>
+    <tspan x="1390" dy="28">Set quality / safety release gates</tspan>
+    <tspan x="1390" dy="28">Shadow test; rollback on failure</tspan>
+  </text>
+  <text x="1390" y="1057" class="small">Recommendation only after real runs</text>
+
+  <path d="M455 965 H490" class="evalflow"/>
+  <path d="M885 965 H920" class="evalflow"/>
+  <path d="M1315 965 H1350" class="evalflow"/>
+
+  <path d="M600 670 V700 H680 V805" class="evalflow dashed"/>
+  <text x="690" y="713" class="tiny">same registry + model adapters</text>
+  <path d="M1320 670 V705 H1120 V805" class="evalflow dashed"/>
+  <text x="1135" y="713" class="tiny">validated outputs + measurements</text>
+
+  <rect x="70" y="1150" width="1675" height="52" rx="12" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="95" y="1183" class="body" font-weight="700">Safety boundary: synthetic planning simulation only. No approved intervals or live schedule decisions; qualified human review is required.</text>
+</svg>
