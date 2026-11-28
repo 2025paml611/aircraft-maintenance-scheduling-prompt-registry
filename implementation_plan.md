@@ -155,6 +155,7 @@ All Part B files will remain in this folder. The scaffold follows the assignment
 |-- schemas/
 |   `-- *.py
 |-- data/
+|   |-- SYNTHETIC_PLANNING_SPEC.md
 |   |-- golden_set.jsonl
 |   `-- DATA_STATEMENT.md
 |-- eval/
@@ -170,17 +171,124 @@ All Part B files will remain in this folder. The scaffold follows the assignment
 `-- AI_ASSISTANT_USE.md
 ```
 
-## 11. Implementation sequence
+## 11. Phase-wise implementation plan
 
-1. Confirm the academic scenario and describe it without unsupported claims about my organization.
-2. Define the synthetic fleet, task list, due-window rules, planning slots, resources, and conflict conditions.
-3. Specify the deterministic scheduling algorithm and test its constraints independently of any model.
-4. Define input/output contracts, then author four distinct prompts, model variants, metadata, a meaningful version pair, and tokenizer counts.
-5. Author and schema-check the golden set, including edge/adversarial cases and provenance notes.
-6. Implement the registry API, model adapters, JSON/Pydantic/business-rule validation, and visible bounded repair.
-7. Add reproducible evaluation, per-case logs, metrics, and tests; verify the README's one-command reproduction.
-8. Run the full golden set on each permitted model family and compare prompt versions.
-9. Analyze errors, select a model or propose a gated migration, and complete the report and data-handling review.
+The phases are ordered so that later work depends on reviewed outputs from earlier phases. Keep the project in the design/scaffold state until the corresponding phase deliverables exist; do not report planned work as implemented or evaluated.
+
+### Phase 1 — Confirm scope and define the synthetic planning problem
+
+**Work**
+
+- Confirm the classroom scenario and assignment requirements; ask the instructor if the simulated use case needs approval.
+- Define the fictional fleet, synthetic task fields, planning horizon, resources, and explicit due-window and conflict rules.
+- Record data provenance and review expectations before creating golden cases.
+
+**Deliverables**
+
+- Approved, bounded use-case description.
+- Written synthetic data and scheduling-rule specification.
+- Updated data-handling statement.
+
+**Exit check:** The scenario uses no operational maintenance data and makes no unsupported deployment, safety, or benefit claims; every planned scheduling rule is explicit and testable in `data/SYNTHETIC_PLANNING_SPEC.md`.
+
+### Phase 2 — Build and verify the deterministic scheduler
+
+**Work**
+
+- Implement candidate-slot generation from the synthetic inputs and stated constraints.
+- Return unassigned tasks and machine-readable conflict reasons; do not allow model output to change assignments.
+- Add focused tests for due windows, resource conflicts, dependencies, and invalid or missing inputs.
+
+**Deliverables**
+
+- Deterministic scheduler module.
+- Scheduler tests and documented rule behavior.
+
+**Exit check:** Tests demonstrate valid placement and rejection/reporting of infeasible tasks without relying on an LLM.
+
+### Phase 3 — Define schemas, prompts, and registry
+
+**Work**
+
+- Define Pydantic v2 input and output contracts for each prompt, including constraints and a business-rule validator.
+- Author four distinct prompts with required metadata and model variants.
+- Create at least one meaningful, versioned prompt comparison (planned: `schedule_review` v1 and v2).
+- Implement the Python registry API and test exact-version lookup, rendering, and clear errors for invalid requests.
+- Measure each prompt with a target model tokenizer; revise useful content until each is at least 500 tokens and the total is at least 4,000, without filler.
+
+**Deliverables**
+
+- Schemas and schema tests.
+- Versioned prompt YAML files and registry API.
+- Recorded tokenizer counts and prompt changelog.
+
+**Exit check:** Every prompt has a valid contract and complete metadata; registry tests pass; token thresholds are measured and met.
+
+### Phase 4 — Create and validate the golden set
+
+**Work**
+
+- Create at least 20 original synthetic cases (target: 24), including at least four edge/adversarial cases (target: six).
+- Include expected schema-valid outputs, category/difficulty tags, provenance/review notes, and scheduler results where relevant.
+- Validate every record against its schema and review expected outputs against the written synthetic rules.
+- If using a held-out split, record the deterministic split and keep held-out cases out of prompt tuning.
+
+**Deliverables**
+
+- `data/golden_set.jsonl` and a repeatable dataset validation check.
+- Documented case provenance and any development/held-out split.
+
+**Exit check:** The full set parses, meets minimum counts, and has checked expected outputs; no operational records or unverified model-generated labels are presented as ground truth.
+
+### Phase 5 — Implement reproducible inference and evaluation
+
+**Work**
+
+- Implement the required model adapters and verify exact permitted checkpoints and runtime support.
+- Add strict JSON parsing, Pydantic validation, business-rule checks, and a visible bounded repair attempt.
+- Add a reproducible evaluation command, fixed run settings, per-case logs, task metrics, schema-validity metrics, latency percentiles, token usage, and applicable hosted cost.
+- Test failure handling so invalid output and repair failures remain visible.
+- Document dependency installation and tested commands in the README.
+
+**Deliverables**
+
+- Evaluation harness and focused tests.
+- Reproducible command and per-case result format.
+- Updated setup, technology-stack, and evaluation documentation.
+
+**Exit check:** A clean, documented run reproduces results on the golden set and reports first-pass and post-repair validity separately.
+
+### Phase 6 — Run model and prompt-version evaluations
+
+**Work**
+
+- Run the full golden set for each permitted Qwen, DeepSeek, and `gpt-oss-20b` model that is available.
+- Compare `schedule_review` versions using identical cases and settings.
+- Record exact model IDs, quantization, runtime/provider, hardware, context length, parameters, and run date.
+- Mark unavailable or incomplete runs `NOT_RUN`; do not estimate results.
+
+**Deliverables**
+
+- Per-case logs and model/prompt summary results.
+- Reproducible run metadata and version-comparison results.
+
+**Exit check:** Every reported result is traceable to a completed run; incomplete runs are clearly excluded or marked `NOT_RUN`.
+
+### Phase 7 — Analyze results and complete the report
+
+**Work**
+
+- Analyze task quality, validity, latency, token usage, and applicable cost; annotate representative failures.
+- Select a model per prompt or propose an evidence-backed migration with regression gates, shadow evaluation, and rollback conditions.
+- Complete the report using Anchor / Apply / Analyse / Reflect, within the eight-page limit.
+- Review data handling, safety boundaries, AI-use disclosure, README commands, and the final acceptance checklist.
+
+**Deliverables**
+
+- Final report and evidence-backed model recommendation or migration plan.
+- Reviewed repository documentation and completed acceptance checklist.
+
+**Exit check:** All claims are supported by recorded evidence, limitations are explicit, and the report and repository satisfy the assignment requirements.
 
 ## 12. Acceptance checklist
 
