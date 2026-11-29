@@ -19,8 +19,12 @@ def test_strict_json_rejects_invalid_output() -> None:
 
 
 def test_reasoning_wrapper_is_removed_before_json_parse() -> None:
-    text = "analysis hidden\n{\"facts\":[],\"unknowns\":[],\"conflicts\":[],\"human_review_required\":true}"
-    assert parse_json(strip_reasoning(text))["human_review_required"] is True
+    text = "<think>analysis hidden</think>\n{\"facts\":[],\"unknowns\":[],\"conflicts\":[],\"human_review_required\":true}"
+    assert parse_json(text)["human_review_required"] is True
+
+
+def test_json_parser_preserves_nested_objects() -> None:
+    assert parse_json('{"outer":{"inner":1}}') == {"outer": {"inner": 1}}
 
 
 def test_invalid_output_can_remain_visible_to_pydantic() -> None:

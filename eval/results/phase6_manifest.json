@@ -1,0 +1,399 @@
+{
+  "created_at": "2026-11-29T07:02:42.886793+00:00",
+  "dataset": "data/golden_set.jsonl",
+  "full_case_count": 24,
+  "limitations": [
+    "Only completed local model inference is reported as evaluated.",
+    "Unavailable or incomplete runs are marked NOT_RUN; no values are estimated.",
+    "Held-out cases were not used for prompt tuning."
+  ],
+  "phase": 6,
+  "runs": [
+    {
+      "context_length": 8192,
+      "expected_case_ids": [
+        "SYN-CASE-001",
+        "SYN-CASE-002",
+        "SYN-CASE-003",
+        "SYN-CASE-004",
+        "SYN-CASE-005",
+        "SYN-CASE-006",
+        "SYN-CASE-007",
+        "SYN-CASE-008",
+        "SYN-CASE-009",
+        "SYN-CASE-010",
+        "SYN-CASE-011",
+        "SYN-CASE-012",
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018",
+        "SYN-CASE-019",
+        "SYN-CASE-020",
+        "SYN-CASE-021",
+        "SYN-CASE-022",
+        "SYN-CASE-023",
+        "SYN-CASE-024"
+      ],
+      "finished_at": "2026-11-29T06:58:01.516615+00:00",
+      "generation_settings": {
+        "max_output_tokens": "prompt-specific default; repair uses the same limit",
+        "repair_attempts": 1,
+        "seed": 0,
+        "temperature": 0.0,
+        "top_p": 1.0
+      },
+      "model_id": "Qwen/Qwen3-4B",
+      "model_key": "qwen3-4b",
+      "per_case_log": "eval\\results\\qwen3-4b_full_registered_ollama.jsonl",
+      "quantization": "Q4_K_M",
+      "reason": null,
+      "run_key": "full_registered",
+      "runtime": {
+        "endpoint": "http://localhost:11434",
+        "hardware": {
+          "gpu": null,
+          "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+          "system": "Windows-11-10.0.26300-SP0"
+        },
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "ollama_model_details": {
+          "families": [
+            "qwen3"
+          ],
+          "family": "qwen3",
+          "format": "gguf",
+          "parameter_size": "4.0B",
+          "parent_model": "",
+          "quantization_level": "Q4_K_M"
+        },
+        "provider": "Ollama",
+        "runtime_version": "0.40.19"
+      },
+      "runtime_model_name": "qwen3:4b",
+      "started_at": "2026-11-29T06:40:01.445945+00:00",
+      "status": "COMPLETED",
+      "summary": {
+        "adapter": "ollama",
+        "case_count": 24,
+        "exact_match_percent": 0.0,
+        "first_pass_schema_validity_percent": 20.83,
+        "hosted_cost": null,
+        "input_tokens": 67606,
+        "model_id": "Qwen/Qwen3-4B",
+        "model_key": "qwen3-4b",
+        "output_tokens": 5370,
+        "p50_latency_ms": 43935.1185,
+        "p95_latency_ms": 73479.77369999999,
+        "post_repair_schema_validity_percent": 25.0,
+        "prompt_task": null,
+        "prompt_version": null,
+        "repair_attempt_count": 19,
+        "run_status": "COMPLETED",
+        "split": null
+      },
+      "summary_file": "eval\\results\\qwen3-4b_full_registered_ollama.summary.json"
+    },
+    {
+      "context_length": 8192,
+      "expected_case_ids": [
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018"
+      ],
+      "finished_at": "2026-11-29T07:02:42.878916+00:00",
+      "generation_settings": {
+        "max_output_tokens": "prompt-specific default; repair uses the same limit",
+        "repair_attempts": 1,
+        "seed": 0,
+        "temperature": 0.0,
+        "top_p": 1.0
+      },
+      "model_id": "Qwen/Qwen3-4B",
+      "model_key": "qwen3-4b",
+      "per_case_log": "eval\\results\\qwen3-4b_schedule_review_v1_ollama.jsonl",
+      "quantization": "Q4_K_M",
+      "reason": null,
+      "run_key": "schedule_review_v1",
+      "runtime": {
+        "endpoint": "http://localhost:11434",
+        "hardware": {
+          "gpu": null,
+          "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+          "system": "Windows-11-10.0.26300-SP0"
+        },
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "ollama_model_details": {
+          "families": [
+            "qwen3"
+          ],
+          "family": "qwen3",
+          "format": "gguf",
+          "parameter_size": "4.0B",
+          "parent_model": "",
+          "quantization_level": "Q4_K_M"
+        },
+        "provider": "Ollama",
+        "runtime_version": "0.40.19"
+      },
+      "runtime_model_name": "qwen3:4b",
+      "started_at": "2026-11-29T06:58:01.517675+00:00",
+      "status": "COMPLETED",
+      "summary": {
+        "adapter": "ollama",
+        "case_count": 6,
+        "exact_match_percent": 0.0,
+        "first_pass_schema_validity_percent": 0.0,
+        "hosted_cost": null,
+        "input_tokens": 16173,
+        "model_id": "Qwen/Qwen3-4B",
+        "model_key": "qwen3-4b",
+        "output_tokens": 1630,
+        "p50_latency_ms": 45278.8545,
+        "p95_latency_ms": 60915.88975,
+        "post_repair_schema_validity_percent": 33.33,
+        "prompt_task": "schedule_review",
+        "prompt_version": "1.0.0",
+        "repair_attempt_count": 6,
+        "run_status": "COMPLETED",
+        "split": null
+      },
+      "summary_file": "eval\\results\\qwen3-4b_schedule_review_v1_ollama.summary.json"
+    },
+    {
+      "expected_case_ids": [
+        "SYN-CASE-001",
+        "SYN-CASE-002",
+        "SYN-CASE-003",
+        "SYN-CASE-004",
+        "SYN-CASE-005",
+        "SYN-CASE-006",
+        "SYN-CASE-007",
+        "SYN-CASE-008",
+        "SYN-CASE-009",
+        "SYN-CASE-010",
+        "SYN-CASE-011",
+        "SYN-CASE-012",
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018",
+        "SYN-CASE-019",
+        "SYN-CASE-020",
+        "SYN-CASE-021",
+        "SYN-CASE-022",
+        "SYN-CASE-023",
+        "SYN-CASE-024"
+      ],
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "model_key": "deepseek-r1-distill-qwen-7b",
+      "prompt_task": null,
+      "prompt_version": null,
+      "quantization": "NOT_AVAILABLE",
+      "reason": "Checkpoint 'deepseek-r1:7b' is not installed in the available local Ollama runtime.",
+      "runtime": {
+        "endpoint": "http://localhost:11434",
+        "hardware": {
+          "gpu": null,
+          "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+          "system": "Windows-11-10.0.26300-SP0"
+        },
+        "model_digest": null,
+        "ollama_model_details": null,
+        "provider": "Ollama",
+        "runtime_version": "0.40.19"
+      },
+      "runtime_model_name": "deepseek-r1:7b",
+      "status": "NOT_RUN"
+    },
+    {
+      "expected_case_ids": [
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018"
+      ],
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "model_key": "deepseek-r1-distill-qwen-7b",
+      "prompt_task": "schedule_review",
+      "prompt_version": "1.0.0",
+      "quantization": "NOT_AVAILABLE",
+      "reason": "Checkpoint 'deepseek-r1:7b' is not installed in the available local Ollama runtime.",
+      "runtime": {
+        "endpoint": "http://localhost:11434",
+        "hardware": {
+          "gpu": null,
+          "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+          "system": "Windows-11-10.0.26300-SP0"
+        },
+        "model_digest": null,
+        "ollama_model_details": null,
+        "provider": "Ollama",
+        "runtime_version": "0.40.19"
+      },
+      "runtime_model_name": "deepseek-r1:7b",
+      "status": "NOT_RUN"
+    },
+    {
+      "expected_case_ids": [
+        "SYN-CASE-001",
+        "SYN-CASE-002",
+        "SYN-CASE-003",
+        "SYN-CASE-004",
+        "SYN-CASE-005",
+        "SYN-CASE-006",
+        "SYN-CASE-007",
+        "SYN-CASE-008",
+        "SYN-CASE-009",
+        "SYN-CASE-010",
+        "SYN-CASE-011",
+        "SYN-CASE-012",
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018",
+        "SYN-CASE-019",
+        "SYN-CASE-020",
+        "SYN-CASE-021",
+        "SYN-CASE-022",
+        "SYN-CASE-023",
+        "SYN-CASE-024"
+      ],
+      "model_id": "openai/gpt-oss-20b",
+      "model_key": "gpt-oss-20b",
+      "prompt_task": null,
+      "prompt_version": null,
+      "quantization": "NOT_AVAILABLE",
+      "reason": "Checkpoint 'gpt-oss:20b' is not installed in the available local Ollama runtime.",
+      "runtime": {
+        "endpoint": "http://localhost:11434",
+        "hardware": {
+          "gpu": null,
+          "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+          "system": "Windows-11-10.0.26300-SP0"
+        },
+        "model_digest": null,
+        "ollama_model_details": null,
+        "provider": "Ollama",
+        "runtime_version": "0.40.19"
+      },
+      "runtime_model_name": "gpt-oss:20b",
+      "status": "NOT_RUN"
+    },
+    {
+      "expected_case_ids": [
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018"
+      ],
+      "model_id": "openai/gpt-oss-20b",
+      "model_key": "gpt-oss-20b",
+      "prompt_task": "schedule_review",
+      "prompt_version": "1.0.0",
+      "quantization": "NOT_AVAILABLE",
+      "reason": "Checkpoint 'gpt-oss:20b' is not installed in the available local Ollama runtime.",
+      "runtime": {
+        "endpoint": "http://localhost:11434",
+        "hardware": {
+          "gpu": null,
+          "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+          "system": "Windows-11-10.0.26300-SP0"
+        },
+        "model_digest": null,
+        "ollama_model_details": null,
+        "provider": "Ollama",
+        "runtime_version": "0.40.19"
+      },
+      "runtime_model_name": "gpt-oss:20b",
+      "status": "NOT_RUN"
+    }
+  ],
+  "runtime": {
+    "endpoint": "http://localhost:11434",
+    "hardware": {
+      "gpu": null,
+      "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+      "system": "Windows-11-10.0.26300-SP0"
+    },
+    "provider": "Ollama",
+    "runtime_version": "0.40.19"
+  },
+  "schedule_review_case_ids": [
+    "SYN-CASE-013",
+    "SYN-CASE-014",
+    "SYN-CASE-015",
+    "SYN-CASE-016",
+    "SYN-CASE-017",
+    "SYN-CASE-018"
+  ],
+  "schedule_review_version_comparisons": {
+    "deepseek-r1-distill-qwen-7b": {
+      "case_ids": [
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018"
+      ],
+      "reason": "The required model checkpoint is unavailable.",
+      "same_cases": true,
+      "status": "NOT_RUN"
+    },
+    "gpt-oss-20b": {
+      "case_ids": [
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018"
+      ],
+      "reason": "The required model checkpoint is unavailable.",
+      "same_cases": true,
+      "status": "NOT_RUN"
+    },
+    "qwen3-4b": {
+      "case_ids": [
+        "SYN-CASE-013",
+        "SYN-CASE-014",
+        "SYN-CASE-015",
+        "SYN-CASE-016",
+        "SYN-CASE-017",
+        "SYN-CASE-018"
+      ],
+      "prompt_v1": {
+        "exact_match_percent": 0.0,
+        "first_pass_schema_validity_percent": 0.0,
+        "p50_latency_ms": 45278.8545,
+        "p95_latency_ms": 60915.88975,
+        "post_repair_schema_validity_percent": 33.33,
+        "version": "1.0.0"
+      },
+      "prompt_v2": {
+        "exact_match_percent": 0.0,
+        "first_pass_schema_validity_percent": 0.0,
+        "p50_latency_ms": 46601.046,
+        "p95_latency_ms": 68931.593,
+        "post_repair_schema_validity_percent": 0.0,
+        "version": "2.0.0"
+      },
+      "same_cases": true,
+      "status": "COMPLETED"
+    }
+  }
+}

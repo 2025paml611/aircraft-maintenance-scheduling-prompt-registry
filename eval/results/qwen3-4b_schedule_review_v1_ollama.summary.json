@@ -1,0 +1,19 @@
+{
+  "adapter": "ollama",
+  "case_count": 6,
+  "exact_match_percent": 0.0,
+  "first_pass_schema_validity_percent": 0.0,
+  "hosted_cost": null,
+  "input_tokens": 16173,
+  "model_id": "Qwen/Qwen3-4B",
+  "model_key": "qwen3-4b",
+  "output_tokens": 1630,
+  "p50_latency_ms": 45278.8545,
+  "p95_latency_ms": 60915.88975,
+  "post_repair_schema_validity_percent": 33.33,
+  "prompt_task": "schedule_review",
+  "prompt_version": "1.0.0",
+  "repair_attempt_count": 6,
+  "run_status": "COMPLETED",
+  "split": null
+}
