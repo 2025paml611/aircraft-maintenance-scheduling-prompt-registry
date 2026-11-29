@@ -4,7 +4,7 @@
 
 **Aircraft Maintenance Schedule Planning Assistant — Versioned Prompt Registry**
 PCAM* ZG516 · Applied Generative AI · Assignment 2, Part B (Individual)
-**Status:** Design and repository scaffold; implementation and evaluation are pending.
+**Status:** Phases 1–3 complete; golden set, evaluation, model runs, and final report are pending.
 
 ## 1. Use-case anchor
 
@@ -145,15 +145,20 @@ All Part B files will remain in this folder. The scaffold follows the assignment
 |-- implementation_plan.md
 |-- architecture.svg
 |-- use_case_scenario.md
+|-- scheduler/
+|   `-- planner.py
 |-- registry/
 |   |-- registry.py
+|   |-- prompt_token_counts.json
 |   `-- prompts/
 |       |-- planning_intake.yaml
 |       |-- due_status_explain.yaml
-|       |-- schedule_review.yaml
+|       |-- schedule_review_v1.yaml
+|       |-- schedule_review_v2.yaml
 |       `-- planner_handover.yaml
 |-- schemas/
-|   `-- *.py
+|   |-- scheduling.py
+|   `-- prompts.py
 |-- data/
 |   |-- SYNTHETIC_PLANNING_SPEC.md
 |   |-- golden_set.jsonl
@@ -167,13 +172,14 @@ All Part B files will remain in this folder. The scaffold follows the assignment
 |-- tests/
 |-- token_count.py
 |-- requirements.txt
+|-- requirements-dev.txt
 |-- report.pdf
 `-- AI_ASSISTANT_USE.md
 ```
 
 ## 11. Phase-wise implementation plan
 
-The phases are ordered so that later work depends on reviewed outputs from earlier phases. Keep the project in the design/scaffold state until the corresponding phase deliverables exist; do not report planned work as implemented or evaluated.
+The phases are ordered so that later work depends on reviewed outputs from earlier phases. Treat each phase as planned until its deliverables exist; do not report planned work as implemented or evaluated.
 
 ### Phase 1 — Confirm scope and define the synthetic planning problem
 
@@ -292,16 +298,16 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 
 ## 12. Acceptance checklist
 
-- [ ] Four distinct versioned prompt artifacts; each >=500 tokens and total >=4,000 measured tokens, with counts reported.
-- [ ] Complete prompt metadata and a Python registry API.
+- [x] Four distinct versioned prompt tasks; each >=500 tokens and total >=4,000 measured tokens, with counts reported using a target tokenizer.
+- [x] Complete prompt metadata and a Python registry API.
 - [ ] At least one prompt version pair actually evaluated on the same cases.
-- [ ] Pydantic v2 input/output schemas for every prompt; enums/literals, nested models, constraints, and a custom business validator.
+- [x] Pydantic v2 input/output schemas for every prompt; enums/literals, nested models, constraints, and custom business validators.
 - [ ] At least 20 checked cases, including at least four edge/adversarial cases; ground-truth provenance explained.
-- [ ] Deterministic scheduler with tested due-window and resource constraints; its output is not controlled by the language model.
+- [x] Deterministic scheduler with tested due-window and resource constraints; its output is not controlled by the language model.
 - [ ] One-command reproducible evaluation and per-case logs.
 - [ ] Full-set evaluation on at least one allowed Qwen, one allowed DeepSeek, and `gpt-oss-20b` model; runtime details recorded.
 - [ ] First-pass and post-repair validity, task metrics, P50/P95 latency, token usage, and applicable cost reported.
 - [ ] Error analysis and evidence-based model selection or migration, including gates and rollback.
 - [ ] Report <=8 pages, required headings, data-handling statement, and centralized AI-use declaration.
 
-**Current state:** proposal and scaffold only. Prompts, schemas, synthetic task data, scheduler, golden cases, evaluation code, model runs, results, and report are not yet implemented.
+**Current state:** The synthetic planning specification, scheduler, prompt contracts, four prompt tasks and version pair, registry API, measured prompt-token report, and focused tests are implemented. Golden cases, evaluation code, model runs, results, and report remain pending.

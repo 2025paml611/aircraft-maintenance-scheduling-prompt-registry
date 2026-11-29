@@ -8,7 +8,7 @@ Versioned prompt registry and schema-validated evaluation for a **synthetic airc
 
 ## Status
 
-**Design and repository scaffold only.** The implementation plan and architecture are proposals. Prompt YAMLs, Pydantic schemas, synthetic planning rules and data, scheduler, golden set, inference adapters, evaluation code, model runs, and report have not yet been implemented. There are no benchmark results to reproduce at this stage.
+**Phases 1–3 complete; later phases pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, and focused tests are implemented. The golden set, inference adapters, model evaluation, and report are not implemented. No model benchmark has been run.
 
 The [use-case scenario](./use_case_scenario.md) is illustrative. It does not claim that this system or workflow is deployed at the student's organization, and no operational benefit has been measured.
 
@@ -25,16 +25,22 @@ The [use-case scenario](./use_case_scenario.md) is illustrative. It does not cla
 |-- README.md
 |-- implementation_plan.md
 |-- architecture.svg
+|-- scheduler/
+|   `-- planner.py
 |-- registry/
 |   |-- registry.py
+|   |-- prompt_token_counts.json
 |   `-- prompts/
 |       |-- planning_intake.yaml
 |       |-- due_status_explain.yaml
-|       |-- schedule_review.yaml
+|       |-- schedule_review_v1.yaml
+|       |-- schedule_review_v2.yaml
 |       `-- planner_handover.yaml
 |-- schemas/
-|   `-- *.py                         # Pydantic v2 input/output contracts
+|   |-- scheduling.py                # Synthetic scheduler contracts
+|   `-- prompts.py                   # Prompt input/output contracts
 |-- data/
+|   |-- SYNTHETIC_PLANNING_SPEC.md
 |   |-- golden_set.jsonl             # >=20 synthetic cases; >=4 edge/adversarial
 |   `-- DATA_STATEMENT.md
 |-- eval/
@@ -46,6 +52,7 @@ The [use-case scenario](./use_case_scenario.md) is illustrative. It does not cla
 |-- tests/
 |-- token_count.py
 |-- requirements.txt
+|-- requirements-dev.txt
 |-- report.pdf                       # final Part B report, <=8 pages
 `-- AI_ASSISTANT_USE.md
 ```
@@ -72,15 +79,19 @@ Use synthetic or properly anonymized data only. Do not commit personal informati
 - Make an evidence-backed migration plan or per-prompt model selection, with regression gates and rollback/canary strategy.
 - Submit the Part B report in the required Anchor / Apply / Analyse / Reflect structure, no more than eight pages, with a data-handling statement and AI-assistant declaration.
 
-## Setup and evaluation
+## Technology stack and setup
 
-No executable setup or evaluation command is available yet because the code and dependencies have not been implemented. Once available, the README must provide dependency installation and one command that reproduces evaluation, for example:
+The project uses Python 3.10+, Pydantic v2, PyYAML, and Hugging Face `tokenizers`. Pytest is used for development tests. Python 3.13.9 with Pydantic 2.12.4 and pytest 8.4.2 was used to verify the current implementation.
 
 ```powershell
-python eval/evaluate.py --model <allowed-model-id> --prompt-version <semver>
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python token_count.py
 ```
 
-The final README must document how to run all three model families across the full golden set, as well as deterministic settings and output locations. Until then, model evaluation and all performance claims are **NOT RUN**.
+The token counter uses a pinned revision of the `Qwen/Qwen3-4B` tokenizer and records each prompt's system-plus-template token count in `registry/prompt_token_counts.json`. Template variables remain unexpanded in these reported counts. The command fails if any current prompt is below 500 tokens or their total is below 4,000.
+
+The evaluation runner and dependencies for model inference have not been implemented yet. Once available, this README will document the reproducible model-evaluation command, settings, and output locations. Model evaluation and performance claims are **NOT RUN**.
 
 ## AI-use record
 
