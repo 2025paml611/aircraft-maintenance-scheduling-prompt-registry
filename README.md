@@ -8,7 +8,7 @@ Versioned prompt registry and schema-validated evaluation for a **synthetic airc
 
 ## Status
 
-**Phases 1–3 complete; later phases pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, and focused tests are implemented. The golden set, inference adapters, model evaluation, and report are not implemented. No model benchmark has been run.
+**Phases 1–4 complete; later phases pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, and focused tests are implemented. Inference adapters, model evaluation, and the report are not implemented. No model benchmark has been run.
 
 The [use-case scenario](./use_case_scenario.md) is illustrative. It does not claim that this system or workflow is deployed at the student's organization, and no operational benefit has been measured.
 
@@ -87,6 +87,8 @@ The project uses Python 3.10+, Pydantic v2, PyYAML, and Hugging Face `tokenizers
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python token_count.py
+python data/generate_golden_set.py
+python data/validate_golden_set.py
 ```
 
 The token counter uses a pinned revision of the `Qwen/Qwen3-4B` tokenizer and records each prompt's system-plus-template token count in `registry/prompt_token_counts.json`. Template variables remain unexpanded in these reported counts. The command fails if any current prompt is below 500 tokens or their total is below 4,000.
