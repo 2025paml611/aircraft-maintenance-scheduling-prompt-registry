@@ -8,7 +8,7 @@ Versioned prompt registry and schema-validated evaluation for a **synthetic airc
 
 ## Status
 
-**Phases 1–5 complete; later phases pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, evaluation harness, and focused tests are implemented. Model execution and the report are pending. No model benchmark has been run.
+**Phases 1–6 complete; Phase 7 pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, evaluation harness, and Phase 6 run records are present. Qwen3 4B was evaluated locally; DeepSeek and gpt-oss were unavailable and are marked `NOT_RUN`.
 
 The [use-case scenario](./use_case_scenario.md) is illustrative. It does not claim that this system or workflow is deployed at the student's organization, and no operational benefit has been measured.
 
@@ -89,12 +89,33 @@ python -m pytest -q
 python token_count.py
 python data/generate_golden_set.py
 python data/validate_golden_set.py
-python eval/evaluate.py --model qwen3-4b --prompt-task planning_intake --adapter mock
 ```
 
 The token counter uses a pinned revision of the `Qwen/Qwen3-4B` tokenizer and records each prompt's system-plus-template token count in `registry/prompt_token_counts.json`. Template variables remain unexpanded in these reported counts. The command fails if any current prompt is below 500 tokens or their total is below 4,000.
 
-The Phase 5 evaluation harness is implemented, but no model benchmark has been run. The README below documents the reproducible command; Phase 6 performs model execution.
+The Phase 5 evaluation harness is implemented. Phase 6 model evaluation is recorded below; Phase 7 reporting remains pending.
+
+## Phase 6 model evaluation
+
+Run the registered prompts across the full golden set and compare both
+`schedule_review` versions on the same six cases:
+
+```powershell
+python eval/run_phase6.py
+```
+
+The runner uses locally installed Ollama models only. It records model digests,
+quantization, runtime and hardware metadata, generation settings, per-case logs,
+and summaries under `eval/results/phase6_manifest.json`. Models not installed
+locally and incomplete runs are marked `NOT_RUN`; results are never estimated.
+
+**Recorded outcome:** Qwen3 4B (`Q4_K_M`, Ollama 0.40.19, CPU) completed all
+24 cases. First-pass schema validity was 20.83%; post-repair validity was 25%.
+The six-case `schedule_review` comparison used identical cases: v1 post-repair
+validity was 33.33%, while v2 was 0%. Exact-match was 0% for both versions.
+DeepSeek-R1-Distill-Qwen-7B and gpt-oss-20b were not installed, so those runs
+and comparisons are `NOT_RUN`. These results do not support a model
+recommendation; Phase 7 must analyze the failures.
 
 ## AI-use record
 

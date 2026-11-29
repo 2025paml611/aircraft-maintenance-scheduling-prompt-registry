@@ -3,8 +3,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -78,7 +80,7 @@ class OpenAICompatibleAdapter:
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
                 body = json.loads(response.read().decode("utf-8"))
-        except Exception as exc:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise AdapterError(f"inference request failed: {exc}") from exc
         elapsed = time.perf_counter() - started
         text = body["choices"][0]["message"]["content"]
@@ -91,6 +93,56 @@ class OpenAICompatibleAdapter:
         )
 
 
+class OllamaAdapter:
+    def __init__(self, model_id: str, model_name: str, context_length: int) -> None:
+        self.model_id = model_id
+        self.model_name = model_name
+        self.context_length = context_length
+        self.endpoint = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+
+    def generate(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        parameters: Any,
+    ) -> tuple[str, int, int, float | None]:
+        payload = {
+            "model": self.model_name,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "format": "json",
+            "stream": False,
+            "think": False,
+            "options": {
+                "temperature": parameters.temperature,
+                "top_p": parameters.top_p,
+                "num_predict": parameters.max_output_tokens,
+                "num_ctx": self.context_length,
+                "seed": 0,
+            },
+        }
+        request = urllib.request.Request(
+            self.endpoint + "/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=600) as response:
+                body = json.loads(response.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raise AdapterError(f"Ollama inference request failed: {exc}") from exc
+        try:
+            text = body["message"]["content"]
+            input_tokens = int(body.get("prompt_eval_count", 0))
+            output_tokens = int(body.get("eval_count", 0))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise AdapterError(f"unexpected Ollama response: {exc}") from exc
+        return text, input_tokens, output_tokens, None
+
+
 class MockAdapter:
     def __init__(self, model_id: str) -> None:
         self.model_id = model_id
@@ -101,10 +153,7 @@ class MockAdapter:
         user_prompt: str,
         parameters: Any,
     ) -> tuple[str, int, int, float | None]:
-        del system_prompt, parameters
-        marker = " "
-        if '"prompt_task"' in user_prompt:
-            marker = " "
+        del system_prompt, user_prompt, parameters
         raise AdapterError(
             "mock adapter requires --mock-output; no model output is being fabricated"
         )
@@ -117,13 +166,7 @@ def load_config() -> dict[str, dict[str, str]]:
 
 
 def strip_reasoning(text: str) -> str:
-    start = text.rfind("{")
-    if start >= 0:
-        text = text[start:]
-    end = text.rfind("}")
-    if end >= 0:
-        text = text[: end + 1]
-    return text.strip()
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
 
 
 def parse_json(text: str) -> dict[str, object]:
@@ -183,10 +226,14 @@ def evaluate(
             f"model {model_key!r} is not permitted; choose {sorted(allowed)}"
         )
     model = allowed[model_key]
-    if model["checkpoint_status"] != "candidates_not_run":
-        raise AdapterError("model checkpoint status is invalid")
     if adapter_name == "openai-compatible":
         adapter = OpenAICompatibleAdapter(model["model_id"])
+    elif adapter_name == "ollama":
+        adapter = OllamaAdapter(
+            model["model_id"],
+            model["local_name"],
+            int(model["context_length"]),
+        )
     elif adapter_name == "mock":
         adapter = MockAdapter(model["model_id"])
     else:
@@ -221,15 +268,18 @@ def evaluate(
         repair_attempted = False
         post_repair_error: str | None = None
         actual_dict: dict[str, object] | None = None
+        raw_output: str | None = None
         input_tokens = 0
         output_tokens = 0
         hosted_cost: float | None = None
+        inference_error: str | None = None
         try:
             raw, input_tokens, output_tokens, hosted_cost = adapter.generate(
                 rendered.system_prompt,
                 rendered.user_prompt,
                 rendered.parameters,
             )
+            raw_output = raw
             try:
                 actual_dict = parse_json(raw)
                 actual = output_schema.model_validate(actual_dict)
@@ -237,9 +287,11 @@ def evaluate(
             except (ValueError, ValidationError) as exc:
                 first_error = str(exc)
         except AdapterError as exc:
-            first_error = str(exc)
+            inference_error = str(exc)
 
-        if first_error and isinstance(adapter, OpenAICompatibleAdapter):
+        if first_error and isinstance(
+            adapter, (OpenAICompatibleAdapter, OllamaAdapter)
+        ):
             repair_attempted = True
             repair_prompt = (
                 rendered.user_prompt
@@ -253,6 +305,7 @@ def evaluate(
                     repair_prompt,
                     rendered.parameters,
                 )
+                raw_output = raw
                 input_tokens += repair_input
                 output_tokens += repair_output
                 hosted_cost = (
@@ -268,10 +321,12 @@ def evaluate(
                 post_repair_error = str(exc)
 
         latency = time.perf_counter() - started
-        first_valid = actual_dict is not None and first_error is None
-        post_valid = actual_dict is not None and post_repair_error is None
-        if repair_attempted:
-            post_valid = post_repair_error is None
+        first_valid = first_error is None and inference_error is None
+        post_valid = (
+            post_repair_error is None
+            if repair_attempted
+            else first_valid
+        )
         quality_match = (
             exact_match(actual_dict, expected_dict)
             if actual_dict is not None
@@ -293,11 +348,12 @@ def evaluate(
                 "exact_match": quality_match,
                 "first_error": first_error,
                 "post_repair_error": post_repair_error,
+                "inference_error": inference_error,
                 "latency_ms": round(latency * 1000, 3),
                 "input_tokens": input_tokens,
                 "output_tokens": output_tokens,
                 "hosted_cost": hosted_cost,
-                "raw_output": None,
+                "raw_output": raw_output,
                 "expected_output": expected_dict,
                 "actual_output": actual_dict,
             }
@@ -317,7 +373,11 @@ def evaluate(
         "prompt_version": prompt_version,
         "split": split,
         "adapter": adapter_name,
-        "run_status": "COMPLETED",
+        "run_status": (
+            "COMPLETED"
+            if all(row["inference_error"] is None for row in per_case)
+            else "INCOMPLETE"
+        ),
         "case_count": len(per_case),
         "first_pass_schema_validity_percent": rate("first_pass_valid"),
         "post_repair_schema_validity_percent": rate("post_repair_valid"),
@@ -352,7 +412,7 @@ def main() -> None:
     parser.add_argument("--split", choices=["development", "heldout"])
     parser.add_argument(
         "--adapter",
-        choices=["openai-compatible", "mock"],
+        choices=["openai-compatible", "ollama", "mock"],
         default="openai-compatible",
     )
     parser.add_argument("--output-dir", type=Path, default=RESULTS)

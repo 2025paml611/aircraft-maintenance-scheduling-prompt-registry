@@ -3,14 +3,20 @@ allowed_models:
     model_id: "Qwen/Qwen3-4B"
     family: "Qwen"
     variant: "qwen"
-    checkpoint_status: "candidates_not_run"
+    local_name: "qwen3:4b"
+    context_length: 8192
+    quantization: "Q4_K_M"
   deepseek-r1-distill-qwen-7b:
     model_id: "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
     family: "DeepSeek"
     variant: "deepseek"
-    checkpoint_status: "candidates_not_run"
+    local_name: "deepseek-r1:7b"
+    context_length: 8192
+    quantization: "NOT_AVAILABLE"
   gpt-oss-20b:
     model_id: "openai/gpt-oss-20b"
     family: "gpt-oss"
     variant: "gpt_oss_20b"
-    checkpoint_status: "candidates_not_run"
+    local_name: "gpt-oss:20b"
+    context_length: 8192
+    quantization: "NOT_AVAILABLE"

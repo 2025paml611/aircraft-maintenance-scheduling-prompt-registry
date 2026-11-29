@@ -4,7 +4,7 @@
 
 **Aircraft Maintenance Schedule Planning Assistant — Versioned Prompt Registry**
 PCAM* ZG516 · Applied Generative AI · Assignment 2, Part B (Individual)
-**Status:** Phases 1–5 complete; model runs and the final report are pending.
+**Status:** Phases 1–6 complete for locally available models; Phase 7 and the final report are pending.
 
 ## 1. Use-case anchor
 
@@ -280,6 +280,8 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 
 **Exit check:** Every reported result is traceable to a completed run; incomplete runs are clearly excluded or marked `NOT_RUN`.
 
+**Recorded outcome:** Qwen3 4B (`Q4_K_M`, Ollama 0.40.19, CPU) completed the 24-case registered-prompt run and the six-case `schedule_review` v1 run. The registered schedule-review v2 cases used the same six case IDs. DeepSeek-R1-Distill-Qwen-7B and gpt-oss-20b were not installed and are recorded as `NOT_RUN`. Full run metadata, logs, summaries, and comparison are in `eval/results/`.
+
 ### Phase 7 — Analyze results and complete the report
 
 **Work**
@@ -300,14 +302,14 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 
 - [x] Four distinct versioned prompt tasks; each >=500 tokens and total >=4,000 measured tokens, with counts reported using a target tokenizer.
 - [x] Complete prompt metadata and a Python registry API.
-- [ ] At least one prompt version pair actually evaluated on the same cases.
+- [x] At least one prompt version pair evaluated on the same six cases.
 - [x] Pydantic v2 input/output schemas for every prompt; enums/literals, nested models, constraints, and custom business validators.
-- [ ] At least 20 checked cases, including at least four edge/adversarial cases; ground-truth provenance explained.
+- [x] At least 20 checked cases, including at least four edge/adversarial cases; ground-truth provenance explained.
 - [x] Deterministic scheduler with tested due-window and resource constraints; its output is not controlled by the language model.
-- [ ] One-command reproducible evaluation and per-case logs.
+- [x] One-command reproducible evaluation and per-case logs.
 - [ ] Full-set evaluation on at least one allowed Qwen, one allowed DeepSeek, and `gpt-oss-20b` model; runtime details recorded.
-- [ ] First-pass and post-repair validity, task metrics, P50/P95 latency, token usage, and applicable cost reported.
+- [x] First-pass and post-repair validity, exact-match quality, P50/P95 latency, token usage, and applicable local cost (none) recorded for the completed run.
 - [ ] Error analysis and evidence-based model selection or migration, including gates and rollback.
 - [ ] Report <=8 pages, required headings, data-handling statement, and centralized AI-use declaration.
 
-**Current state:** The synthetic planning specification, scheduler, prompt contracts, four prompt tasks and version pair, registry API, measured prompt-token report, and focused tests are implemented. Golden cases, evaluation code, model runs, results, and report remain pending.
+**Current state:** Phases 1–6 are implemented. The Qwen3 4B full-set run and matched prompt-version comparison are recorded; DeepSeek and gpt-oss runs are `NOT_RUN` because the checkpoints were unavailable. Qwen validity and exact-match results are weak and require the Phase 7 error analysis. Report and model recommendation remain pending.
