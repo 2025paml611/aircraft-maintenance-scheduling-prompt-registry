@@ -1,0 +1,19 @@
+{
+  "adapter": "mock",
+  "case_count": 6,
+  "exact_match_percent": 0.0,
+  "first_pass_schema_validity_percent": 0.0,
+  "hosted_cost": null,
+  "input_tokens": 0,
+  "model_id": "Qwen/Qwen3-4B",
+  "model_key": "qwen3-4b",
+  "output_tokens": 0,
+  "p50_latency_ms": 0.0025,
+  "p95_latency_ms": 0.009250000000000001,
+  "post_repair_schema_validity_percent": 0.0,
+  "prompt_task": "planning_intake",
+  "prompt_version": null,
+  "repair_attempt_count": 0,
+  "run_status": "COMPLETED",
+  "split": null
+}
