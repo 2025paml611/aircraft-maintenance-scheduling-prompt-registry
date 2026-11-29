@@ -1,0 +1,59 @@
+{
+  "tokenizer_id": "Qwen/Qwen3-4B",
+  "tokenizer_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "tokenizers_library_version": "0.23.3",
+  "counted_text": "system_prompt plus user_template with variable placeholders unexpanded",
+  "minimum_tokens_per_current_prompt": 500,
+  "minimum_total_tokens_across_current_prompts": 4000,
+  "current_prompts": [
+    {
+      "prompt_id": "due_status_explain",
+      "version": "1.0.0",
+      "tokens": 1380
+    },
+    {
+      "prompt_id": "planner_handover",
+      "version": "1.0.0",
+      "tokens": 1407
+    },
+    {
+      "prompt_id": "planning_intake",
+      "version": "1.0.0",
+      "tokens": 1172
+    },
+    {
+      "prompt_id": "schedule_review",
+      "version": "2.0.0",
+      "tokens": 1013
+    }
+  ],
+  "current_prompt_total_tokens": 4972,
+  "all_prompt_versions": [
+    {
+      "prompt_id": "due_status_explain",
+      "version": "1.0.0",
+      "tokens": 1380
+    },
+    {
+      "prompt_id": "planner_handover",
+      "version": "1.0.0",
+      "tokens": 1407
+    },
+    {
+      "prompt_id": "planning_intake",
+      "version": "1.0.0",
+      "tokens": 1172
+    },
+    {
+      "prompt_id": "schedule_review",
+      "version": "1.0.0",
+      "tokens": 1023
+    },
+    {
+      "prompt_id": "schedule_review",
+      "version": "2.0.0",
+      "tokens": 1013
+    }
+  ],
+  "thresholds_met": true
+}
