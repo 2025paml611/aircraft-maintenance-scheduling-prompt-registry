@@ -4,7 +4,7 @@
 
 **Aircraft Maintenance Schedule Planning Assistant — Versioned Prompt Registry**
 PCAM* ZG516 · Applied Generative AI · Assignment 2, Part B (Individual)
-**Status:** Phases 1–3 complete; golden set, evaluation, model runs, and final report are pending.
+**Status:** Phases 1–4 complete; evaluation, model runs, and final report are pending.
 
 ## 1. Use-case anchor
 
