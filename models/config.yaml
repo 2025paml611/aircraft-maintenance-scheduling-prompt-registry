@@ -1,0 +1,16 @@
+allowed_models:
+  qwen3-4b:
+    model_id: "Qwen/Qwen3-4B"
+    family: "Qwen"
+    variant: "qwen"
+    checkpoint_status: "candidates_not_run"
+  deepseek-r1-distill-qwen-7b:
+    model_id: "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
+    family: "DeepSeek"
+    variant: "deepseek"
+    checkpoint_status: "candidates_not_run"
+  gpt-oss-20b:
+    model_id: "openai/gpt-oss-20b"
+    family: "gpt-oss"
+    variant: "gpt_oss_20b"
+    checkpoint_status: "candidates_not_run"
