@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from eval.metrics import exact_match, percentile
+from eval.metrics import exact_match, percentile, task_quality_score
 from registry.registry import PromptRegistry
 from schemas.prompts import (
     validate_due_explanation_against_input,
@@ -332,6 +332,7 @@ def evaluate(
             if actual_dict is not None
             else False
         )
+        quality_score = task_quality_score(task, actual_dict, expected_dict)
         per_case.append(
             {
                 "case_id": case["case_id"],
@@ -346,6 +347,7 @@ def evaluate(
                 "repair_attempted": repair_attempted,
                 "post_repair_valid": post_valid,
                 "exact_match": quality_match,
+                "task_quality_score": round(quality_score, 4),
                 "first_error": first_error,
                 "post_repair_error": post_repair_error,
                 "inference_error": inference_error,
@@ -382,6 +384,12 @@ def evaluate(
         "first_pass_schema_validity_percent": rate("first_pass_valid"),
         "post_repair_schema_validity_percent": rate("post_repair_valid"),
         "exact_match_percent": rate("exact_match"),
+        "task_quality_score_percent": round(
+            sum(float(row["task_quality_score"]) for row in per_case)
+            / len(per_case)
+            * 100,
+            2,
+        ),
         "repair_attempt_count": sum(row["repair_attempted"] for row in per_case),
         "p50_latency_ms": percentile(latencies, 0.50),
         "p95_latency_ms": percentile(latencies, 0.95),

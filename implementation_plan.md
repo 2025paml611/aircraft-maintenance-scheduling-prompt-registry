@@ -4,7 +4,8 @@
 
 **Aircraft Maintenance Schedule Planning Assistant — Versioned Prompt Registry**
 PCAM* ZG516 · Applied Generative AI · Assignment 2, Part B (Individual)
-**Status:** Phases 1–6 complete for locally available models; Phase 7 and the final report are pending.
+**Status:** Phases 1–6 complete for locally available models; Phase 7
+analysis and report are supported by generated repository evidence.
 
 ## 1. Use-case anchor
 
@@ -280,7 +281,7 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 
 **Exit check:** Every reported result is traceable to a completed run; incomplete runs are clearly excluded or marked `NOT_RUN`.
 
-**Recorded outcome:** Qwen3 4B (`Q4_K_M`, Ollama 0.40.19, CPU) completed the 24-case registered-prompt run and the six-case `schedule_review` v1 run. The registered schedule-review v2 cases used the same six case IDs. DeepSeek-R1-Distill-Qwen-7B and gpt-oss-20b were not installed and are recorded as `NOT_RUN`. Full run metadata, logs, summaries, and comparison are in `eval/results/`.
+**Recorded outcome:** Standalone full-set runs for Qwen3 4B (`Q4_K_M`), DeepSeek-R1-Distill-Qwen-7B (`Q4_K_M`), and gpt-oss-20b (`MXFP4`) completed all 24 cases locally through Ollama 0.40.19 on CPU, using the same evaluation settings. Qwen recorded 20.83% first-pass validity, 25% post-repair validity, 37.5% task quality, 0% exact match, P50 49.9 s, and P95 124.6 s. DeepSeek recorded 66.67% first-pass validity, 75% post-repair validity, 68.06% task quality, 0% exact match, P50 119.0 s, and P95 262.0 s. gpt-oss recorded 100% first-pass and post-repair validity, 87.5% task quality, 0% exact match, P50 83.5 s, and P95 156.4 s. Matched six-case `schedule_review` v1/v2 comparisons are recorded for all three models; DeepSeek and gpt-oss v2 cases were reused from their full-set runs. For gpt-oss, both versions achieved 100% schema validity and task quality but 0% exact match. Logs, summaries, model/runtime metadata, and observations are in `eval/results/phase6_manifest.json` and the linked run artifacts.
 
 ### Phase 7 — Analyze results and complete the report
 
@@ -307,9 +308,9 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 - [x] At least 20 checked cases, including at least four edge/adversarial cases; ground-truth provenance explained.
 - [x] Deterministic scheduler with tested due-window and resource constraints; its output is not controlled by the language model.
 - [x] One-command reproducible evaluation and per-case logs.
-- [ ] Full-set evaluation on at least one allowed Qwen, one allowed DeepSeek, and `gpt-oss-20b` model; runtime details recorded.
+- [x] Full-set evaluation on at least one allowed Qwen, one allowed DeepSeek, and `gpt-oss-20b` model; runtime details recorded.
 - [x] First-pass and post-repair validity, exact-match quality, P50/P95 latency, token usage, and applicable local cost (none) recorded for the completed run.
 - [ ] Error analysis and evidence-based model selection or migration, including gates and rollback.
 - [ ] Report <=8 pages, required headings, data-handling statement, and centralized AI-use declaration.
 
-**Current state:** Phases 1–6 are implemented. The Qwen3 4B full-set run and matched prompt-version comparison are recorded; DeepSeek and gpt-oss runs are `NOT_RUN` because the checkpoints were unavailable. Qwen validity and exact-match results are weak and require the Phase 7 error analysis. Report and model recommendation remain pending.
+**Current state:** Phases 1–6 are complete. Full-set Qwen3 4B, DeepSeek-R1-Distill-Qwen-7B, and gpt-oss-20b runs and matched prompt-version comparisons for all three models are recorded. All three full-set runs had 0% exact match; the Phase 7 error analysis, report, and model recommendation remain pending.

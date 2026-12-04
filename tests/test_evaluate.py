@@ -9,7 +9,7 @@ from eval.evaluate import (
     parse_json,
     strip_reasoning,
 )
-from eval.metrics import percentile
+from eval.metrics import percentile, set_f1, task_quality_score
 from schemas.prompts import PlanningIntakeOutput
 
 
@@ -43,3 +43,73 @@ def test_mock_adapter_does_not_fabricate_results() -> None:
 def test_latency_percentiles_are_deterministic() -> None:
     assert percentile([10, 20, 30, 40], 0.50) == 25
     assert percentile([10, 20, 30, 40], 0.95) == 38.5
+
+
+def test_set_f1_counts_missing_and_extra_items() -> None:
+    assert set_f1({"A", "B"}, {"A", "B", "C"}) == 0.8
+    assert set_f1(set(), set()) == 1.0
+
+
+def test_schedule_review_quality_checks_tasks_reasons_and_invariants() -> None:
+    expected = {
+        "task_reviews": [
+            {
+                "task_id": "SYN-TASK-001",
+                "classification": "unassigned",
+                "explanation": "Missing due data.",
+                "cited_scheduler_reasons": ["missing_due_data"],
+            }
+        ],
+        "open_questions": [],
+        "scheduler_assignments_unchanged": True,
+        "human_review_required": True,
+    }
+    assert task_quality_score("schedule_review", expected, expected) == 1.0
+
+
+def test_quality_score_handles_unhashable_values_in_invalid_model_output() -> None:
+    expected_intake = {
+        "facts": [
+            {
+                "category": "constraint",
+                "subject_id": None,
+                "value": "hours",
+                "source_quote": "hours",
+            }
+        ]
+    }
+    invalid_intake = {
+        "facts": [
+            {
+                "category": "constraint",
+                "subject_id": None,
+                "value": ["hours"],
+                "source_quote": {"quote": "hours"},
+            }
+        ]
+    }
+    assert (
+        task_quality_score("planning_intake", invalid_intake, expected_intake)
+        == 0.0
+    )
+
+    expected_review = {
+        "task_reviews": [
+            {"task_id": "SYN-TASK-001", "cited_scheduler_reasons": ["missing_due_data"]}
+        ],
+        "scheduler_assignments_unchanged": True,
+        "human_review_required": True,
+    }
+    invalid_review = {
+        "task_reviews": [
+            {
+                "task_id": ["SYN-TASK-001"],
+                "cited_scheduler_reasons": [{"reason": "missing_due_data"}],
+            }
+        ],
+        "scheduler_assignments_unchanged": True,
+        "human_review_required": True,
+    }
+    assert task_quality_score("schedule_review", invalid_review, expected_review) == pytest.approx(
+        1 / 3
+    )

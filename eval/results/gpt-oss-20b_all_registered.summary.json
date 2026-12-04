@@ -1,0 +1,20 @@
+{
+  "adapter": "ollama",
+  "case_count": 24,
+  "exact_match_percent": 0.0,
+  "first_pass_schema_validity_percent": 100.0,
+  "hosted_cost": null,
+  "input_tokens": 33624,
+  "model_id": "openai/gpt-oss-20b",
+  "model_key": "gpt-oss-20b",
+  "output_tokens": 4234,
+  "p50_latency_ms": 83501.61249999999,
+  "p95_latency_ms": 156401.38169999997,
+  "post_repair_schema_validity_percent": 100.0,
+  "prompt_task": null,
+  "prompt_version": null,
+  "repair_attempt_count": 0,
+  "run_status": "COMPLETED",
+  "split": null,
+  "task_quality_score_percent": 87.5
+}

@@ -1,0 +1,20 @@
+{
+  "adapter": "ollama",
+  "case_count": 6,
+  "exact_match_percent": 0.0,
+  "first_pass_schema_validity_percent": 50.0,
+  "hosted_cost": null,
+  "input_tokens": 10411,
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+  "model_key": "deepseek-r1-distill-qwen-7b",
+  "output_tokens": 4277,
+  "p50_latency_ms": 116457.4815,
+  "p95_latency_ms": 227033.50475,
+  "post_repair_schema_validity_percent": 50.0,
+  "prompt_task": "schedule_review",
+  "prompt_version": "1.0.0",
+  "repair_attempt_count": 3,
+  "run_status": "COMPLETED",
+  "split": null,
+  "task_quality_score_percent": 88.89
+}

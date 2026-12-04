@@ -8,12 +8,13 @@
   "model_id": "Qwen/Qwen3-4B",
   "model_key": "qwen3-4b",
   "output_tokens": 5370,
-  "p50_latency_ms": 43935.1185,
-  "p95_latency_ms": 73479.77369999999,
+  "p50_latency_ms": 78100.049,
+  "p95_latency_ms": 104028.19074999998,
   "post_repair_schema_validity_percent": 25.0,
   "prompt_task": null,
   "prompt_version": null,
   "repair_attempt_count": 19,
   "run_status": "COMPLETED",
-  "split": null
+  "split": null,
+  "task_quality_score_percent": 37.5
 }

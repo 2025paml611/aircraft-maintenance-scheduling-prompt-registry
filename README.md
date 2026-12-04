@@ -8,7 +8,7 @@ Versioned prompt registry and schema-validated evaluation for a **synthetic airc
 
 ## Status
 
-**Phases 1–6 complete; Phase 7 pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, evaluation harness, and Phase 6 run records are present. Qwen3 4B was evaluated locally; DeepSeek and gpt-oss were unavailable and are marked `NOT_RUN`.
+**Phases 1–6 complete; Phase 7 pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, evaluation harness, and local run records are present. Full-set Qwen3 4B, DeepSeek-R1-Distill-Qwen-7B, and gpt-oss-20b runs and matched prompt-version comparisons for all three models are recorded.
 
 The [use-case scenario](./use_case_scenario.md) is illustrative. It does not claim that this system or workflow is deployed at the student's organization, and no operational benefit has been measured.
 
@@ -89,11 +89,15 @@ python -m pytest -q
 python token_count.py
 python data/generate_golden_set.py
 python data/validate_golden_set.py
+python eval/run_phase6.py
+python generate_report.py
 ```
 
 The token counter uses a pinned revision of the `Qwen/Qwen3-4B` tokenizer and records each prompt's system-plus-template token count in `registry/prompt_token_counts.json`. Template variables remain unexpanded in these reported counts. The command fails if any current prompt is below 500 tokens or their total is below 4,000.
 
-The Phase 5 evaluation harness is implemented. Phase 6 model evaluation is recorded below; Phase 7 reporting remains pending.
+The Phase 5 evaluation harness and Phase 6 model runner are implemented.
+The runner reports task-quality scores, schema validity, exact match, repair
+attempts, P50/P95 latency, token usage, and hosted cost.
 
 ## Phase 6 model evaluation
 
@@ -108,14 +112,30 @@ The runner uses locally installed Ollama models only. It records model digests,
 quantization, runtime and hardware metadata, generation settings, per-case logs,
 and summaries under `eval/results/phase6_manifest.json`. Models not installed
 locally and incomplete runs are marked `NOT_RUN`; results are never estimated.
+Standalone runs made with `eval/evaluate.py` also write per-case logs and summaries
+under `eval/results/`; completed full-set runs are recorded in the Phase 6 manifest.
 
-**Recorded outcome:** Qwen3 4B (`Q4_K_M`, Ollama 0.40.19, CPU) completed all
-24 cases. First-pass schema validity was 20.83%; post-repair validity was 25%.
-The six-case `schedule_review` comparison used identical cases: v1 post-repair
-validity was 33.33%, while v2 was 0%. Exact-match was 0% for both versions.
-DeepSeek-R1-Distill-Qwen-7B and gpt-oss-20b were not installed, so those runs
-and comparisons are `NOT_RUN`. These results do not support a model
-recommendation; Phase 7 must analyze the failures.
+**Recorded outcome:** Three local CPU full-set runs completed all 24 cases using
+Ollama 0.40.19 and the same generation settings. Qwen3 4B (`Q4_K_M`) achieved
+20.83% first-pass and 25% post-repair schema validity, 37.5% task quality, and
+0% exact match (P50 49.9 s; P95 124.6 s). DeepSeek-R1-Distill-Qwen-7B
+(`Q4_K_M`) achieved 66.67% first-pass and 75% post-repair schema validity,
+68.06% task quality, and 0% exact match (P50 119.0 s; P95 262.0 s).
+gpt-oss-20b (`MXFP4`) achieved 100% first-pass and post-repair schema validity,
+87.5% task quality, and 0% exact match (P50 83.5 s; P95 156.4 s). In these
+runs, gpt-oss had the highest validity and task-quality scores, while Qwen was
+fastest; none achieved exact matches. The Qwen `schedule_review` v1/v2
+comparison used the same six cases; post-repair validity was 33.33% for v1 and
+0% for v2. The DeepSeek `schedule_review` v1/v2 comparison also used the same
+six cases: v1 had 50% first-pass and post-repair validity, 88.89% task quality,
+and 0% exact match; v2 had 0% first-pass validity, 33.33% post-repair validity,
+83.33% task quality, and 0% exact match. The DeepSeek and gpt-oss v2 responses
+were reused from their full-set runs and matched against v1 on the same six
+cases. gpt-oss achieved 100% first-pass and post-repair validity and 100% task
+quality for both versions, but 0% exact match for both; v1 P50/P95 latency was
+74.9/129.3 s and v2 was 66.6/102.1 s. None of the three models achieved exact
+matches in these prompt-version comparisons. These results do not support a
+model recommendation; Phase 7 must analyze the failures.
 
 ## AI-use record
 

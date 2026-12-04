@@ -98,11 +98,18 @@ def run_evaluation(
     expected_case_ids: list[str],
 ) -> dict[str, object]:
     started_at = datetime.now(timezone.utc).isoformat()
+    ollama_details = runtime.get("ollama_model_details")
+    quantization = (
+        str(ollama_details.get("quantization_level"))
+        if isinstance(ollama_details, dict)
+        and ollama_details.get("quantization_level")
+        else model["quantization"]
+    )
     metadata: dict[str, object] = {
         "model_key": model_key,
         "model_id": model["model_id"],
         "runtime_model_name": model["local_name"],
-        "quantization": model["quantization"],
+        "quantization": quantization,
         "context_length": int(model["context_length"]),
         "generation_settings": {
             "temperature": 0.0,
@@ -160,22 +167,25 @@ def run_evaluation(
 
 
 def compare_schedule_review_versions(
-    full_run: dict[str, object],
     v1_run: dict[str, object],
+    v2_run: dict[str, object],
     expected_case_ids: list[str],
 ) -> dict[str, object]:
-    if full_run.get("status") != "COMPLETED" or v1_run.get("status") != "COMPLETED":
+    if (
+        v1_run.get("status") != "COMPLETED"
+        or v2_run.get("status") != "COMPLETED"
+    ):
         return {
             "status": "NOT_RUN",
             "case_ids": expected_case_ids,
             "same_cases": True,
             "reason": "Both prompt-version runs must complete before comparison.",
         }
-    full_path = PROJECT_ROOT / str(full_run["per_case_log"])
     v1_path = PROJECT_ROOT / str(v1_run["per_case_log"])
-    full_rows = [
+    v2_path = PROJECT_ROOT / str(v2_run["per_case_log"])
+    v2_rows = [
         json.loads(line)
-        for line in full_path.read_text(encoding="utf-8").splitlines()
+        for line in v2_path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
     v1_rows = [
@@ -185,7 +195,7 @@ def compare_schedule_review_versions(
     ]
     v2_by_id = {
         row["case_id"]: row
-        for row in full_rows
+        for row in v2_rows
         if row["prompt_task"] == "schedule_review"
     }
     v1_by_id = {row["case_id"]: row for row in v1_rows}
@@ -203,6 +213,9 @@ def compare_schedule_review_versions(
             "post_repair_schema_validity_percent": v1_run["summary"][
                 "post_repair_schema_validity_percent"
             ],
+            "task_quality_score_percent": v1_run["summary"].get(
+                "task_quality_score_percent"
+            ),
             "p50_latency_ms": v1_run["summary"]["p50_latency_ms"],
             "p95_latency_ms": v1_run["summary"]["p95_latency_ms"],
         },
@@ -215,6 +228,12 @@ def compare_schedule_review_versions(
             "post_repair_schema_validity_percent": _rate(
                 v2_by_id.values(), "post_repair_valid"
             ),
+            "task_quality_score_percent": round(
+                sum(float(row["task_quality_score"]) for row in v2_by_id.values())
+                / len(v2_by_id)
+                * 100,
+                2,
+            ) if v2_by_id else None,
             "p50_latency_ms": _percentile(
                 [float(row["latency_ms"]) for row in v2_by_id.values()], 0.5
             ),
@@ -266,6 +285,7 @@ def main() -> None:
             for run_key, prompt_task, prompt_version, case_ids in (
                 ("full_registered", None, None, [str(case["case_id"]) for case in golden_cases]),
                 ("schedule_review_v1", "schedule_review", "1.0.0", review_cases),
+                ("schedule_review_v2", "schedule_review", "2.0.0", review_cases),
             ):
                 entry = {
                     "model_key": model_key,
@@ -309,9 +329,19 @@ def main() -> None:
             review_cases,
         )
         runs.append(v1)
+        v2 = run_evaluation(
+            model_key,
+            model,
+            model_runtime,
+            "schedule_review_v2",
+            "schedule_review",
+            "2.0.0",
+            review_cases,
+        )
+        runs.append(v2)
         comparisons[model_key] = compare_schedule_review_versions(
-            full,
             v1,
+            v2,
             review_cases,
         )
 
