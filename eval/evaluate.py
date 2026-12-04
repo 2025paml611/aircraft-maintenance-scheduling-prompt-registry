@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from eval.metrics import exact_match, percentile, task_quality_score
+from eval.metrics import exact_match, percentile, task_metrics, task_quality_score
 from registry.registry import PromptRegistry
 from schemas.prompts import (
     validate_due_explanation_against_input,
@@ -333,6 +333,7 @@ def evaluate(
             else False
         )
         quality_score = task_quality_score(task, actual_dict, expected_dict)
+        structured_metrics = task_metrics(task, actual_dict, expected_dict)
         per_case.append(
             {
                 "case_id": case["case_id"],
@@ -348,6 +349,10 @@ def evaluate(
                 "post_repair_valid": post_valid,
                 "exact_match": quality_match,
                 "task_quality_score": round(quality_score, 4),
+                "task_metrics": {
+                    name: round(value, 4)
+                    for name, value in structured_metrics.items()
+                },
                 "first_error": first_error,
                 "post_repair_error": post_repair_error,
                 "inference_error": inference_error,
@@ -402,6 +407,23 @@ def evaluate(
         )
         if any(row["hosted_cost"] is not None for row in per_case)
         else None,
+    }
+    task_metric_values: dict[str, dict[str, list[float]]] = {}
+    for row in per_case:
+        task = str(row["prompt_task"])
+        metrics = row["task_metrics"]
+        if not isinstance(metrics, dict):
+            continue
+        task_values = task_metric_values.setdefault(task, {})
+        for name, value in metrics.items():
+            task_values.setdefault(str(name), []).append(float(value))
+    summary["structured_task_metrics"] = {
+        task: {
+            name: round(sum(values) / len(values), 4)
+            for name, values in metrics.items()
+            if values
+        }
+        for task, metrics in task_metric_values.items()
     }
     return {"summary": summary, "per_case": per_case}
 

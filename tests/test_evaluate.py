@@ -9,7 +9,7 @@ from eval.evaluate import (
     parse_json,
     strip_reasoning,
 )
-from eval.metrics import percentile, set_f1, task_quality_score
+from eval.metrics import percentile, set_f1, task_metrics, task_quality_score
 from schemas.prompts import PlanningIntakeOutput
 
 
@@ -113,3 +113,96 @@ def test_quality_score_handles_unhashable_values_in_invalid_model_output() -> No
     assert task_quality_score("schedule_review", invalid_review, expected_review) == pytest.approx(
         1 / 3
     )
+
+
+def test_task_metrics_score_exact_fact_set_precision_and_recall() -> None:
+    fact = {
+        "category": "constraint",
+        "subject_id": "SYN-TASK-001",
+        "value": "wait",
+        "source_quote": "wait",
+    }
+    expected = {"facts": [fact, {**fact, "value": "delay"}]}
+
+    metrics = task_metrics("planning_intake", {"facts": [fact]}, expected)
+
+    assert metrics["fact_precision"] == 1
+    assert metrics["fact_recall"] == 0.5
+    assert metrics["fact_f1"] == pytest.approx(2 / 3)
+
+
+def test_due_status_metrics_measure_label_and_citation_f1() -> None:
+    expected = {
+        "status": "DUE_NOW",
+        "cited_values": ["current_utilization_hours", "due_at_utilization_hours"],
+    }
+    actual = {
+        "status": "DUE_NOW",
+        "cited_values": ["current_utilization_hours"],
+    }
+
+    metrics = task_metrics("due_status_explain", actual, expected)
+
+    assert metrics["status_accuracy"] == 1
+    assert metrics["citation_precision"] == 1
+    assert metrics["citation_recall"] == 0.5
+    assert metrics["citation_f1"] == pytest.approx(2 / 3)
+    assert metrics["structured_score"] == pytest.approx(5 / 6)
+
+
+def test_schedule_review_metrics_measure_coverage_class_and_reason_codes() -> None:
+    expected = {
+        "task_reviews": [
+            {
+                "task_id": "SYN-TASK-001",
+                "classification": "candidate_assignment",
+                "cited_scheduler_reasons": [],
+            },
+            {
+                "task_id": "SYN-TASK-002",
+                "classification": "unassigned",
+                "cited_scheduler_reasons": ["PART_UNAVAILABLE"],
+            },
+        ],
+        "scheduler_assignments_unchanged": True,
+        "human_review_required": True,
+    }
+    actual = {
+        **expected,
+        "task_reviews": [
+            expected["task_reviews"][0],
+            {
+                **expected["task_reviews"][1],
+                "classification": "input_review",
+            },
+        ],
+    }
+
+    metrics = task_metrics("schedule_review", actual, expected)
+
+    assert metrics["task_coverage_f1"] == 1
+    assert metrics["classification_accuracy"] == 0.5
+    assert metrics["reason_f1"] == 1
+    assert metrics["invariants_pass"] == 1
+    assert metrics["structured_score"] == pytest.approx(0.875)
+
+
+def test_handover_metrics_score_blocker_reasons_separately_from_ids() -> None:
+    expected = {
+        "scheduled_task_ids": ["SYN-TASK-001"],
+        "unassigned_task_ids": ["SYN-TASK-002"],
+        "blockers": [{"task_id": "SYN-TASK-002", "reasons": ["PART_UNAVAILABLE"]}],
+        "human_review_required": True,
+    }
+    actual = {
+        **expected,
+        "blockers": [{"task_id": "SYN-TASK-002", "reasons": ["NO_COMPATIBLE_BAY"]}],
+    }
+
+    metrics = task_metrics("planner_handover", actual, expected)
+
+    assert metrics["scheduled_id_f1"] == 1
+    assert metrics["unassigned_id_f1"] == 1
+    assert metrics["blocker_reason_f1"] == 0
+    assert metrics["human_review_pass"] == 1
+    assert metrics["structured_score"] == 0.75

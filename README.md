@@ -230,8 +230,11 @@ semantic measure: it can penalize concise paraphrases and can give full credit
 when explanation or open-question details differ. No model is selected for
 authoritative use. The deterministic scheduler remains the source of truth;
 gpt-oss is only a candidate for further offline, human-reviewed evaluation.
-The [four-page report](./report.pdf) documents representative failures,
-limitations, and proposed regression and rollback gates.
+The [five-page report](./report.pdf) adds per-prompt/per-model results and
+task-specific structured metrics, plus representative failures, limitations,
+and proposed regression and rollback gates. Structured scores are computed from
+fact tuples, status/citation fields, task and reason coverage, and handover IDs;
+they do not judge prose semantics.
 
 ## AI-use record
 

@@ -156,3 +156,160 @@ def task_quality_score(
         return (scheduled_score + unassigned_score + invariant_score) / 3
 
     return exact_match(actual, expected)
+
+
+def task_metrics(
+    prompt_task: str,
+    actual: dict[str, object] | None,
+    expected: dict[str, object] | None,
+) -> dict[str, float]:
+    """Return objective, task-specific structured-output metrics in [0, 1]."""
+    actual = actual or {}
+    expected = expected or {}
+
+    def values(value: dict[str, object], key: str) -> list[object]:
+        result = value.get(key, [])
+        return result if isinstance(result, list) else []
+
+    def scalar_set(items: list[object]) -> set[object]:
+        return {_freeze_json_value(item) for item in items}
+
+    def fact_set(value: dict[str, object]) -> set[object]:
+        return {
+            tuple(
+                _freeze_json_value(item.get(field))
+                for field in ("category", "subject_id", "value", "source_quote")
+            )
+            for item in values(value, "facts")
+            if isinstance(item, dict)
+        }
+
+    def pair_set(
+        items: list[object],
+        id_field: str,
+        values_field: str,
+    ) -> set[object]:
+        return {
+            (_freeze_json_value(item.get(id_field)), _freeze_json_value(value))
+            for item in items
+            if isinstance(item, dict) and isinstance(item.get(values_field), list)
+            for value in item[values_field]
+        }
+
+    if prompt_task == "planning_intake":
+        actual_facts = fact_set(actual)
+        expected_facts = fact_set(expected)
+        precision, recall = set_precision_recall(actual_facts, expected_facts)
+        fact_f1 = set_f1(actual_facts, expected_facts)
+        return {
+            "fact_precision": precision,
+            "fact_recall": recall,
+            "fact_f1": fact_f1,
+            "structured_score": fact_f1,
+        }
+
+    if prompt_task == "due_status_explain":
+        actual_citations = scalar_set(values(actual, "cited_values"))
+        expected_citations = scalar_set(values(expected, "cited_values"))
+        citation_precision, citation_recall = set_precision_recall(
+            actual_citations, expected_citations
+        )
+        citation_f1 = set_f1(actual_citations, expected_citations)
+        status_accuracy = float(actual.get("status") == expected.get("status"))
+        return {
+            "status_accuracy": status_accuracy,
+            "citation_precision": citation_precision,
+            "citation_recall": citation_recall,
+            "citation_f1": citation_f1,
+            "structured_score": (status_accuracy + citation_f1) / 2,
+        }
+
+    if prompt_task == "schedule_review":
+        actual_reviews = values(actual, "task_reviews")
+        expected_reviews = values(expected, "task_reviews")
+        actual_by_id = {
+            _freeze_json_value(review["task_id"]): review
+            for review in actual_reviews
+            if isinstance(review, dict) and "task_id" in review
+        }
+        expected_by_id = {
+            _freeze_json_value(review["task_id"]): review
+            for review in expected_reviews
+            if isinstance(review, dict) and "task_id" in review
+        }
+        actual_ids = set(actual_by_id)
+        expected_ids = set(expected_by_id)
+        coverage_precision, coverage_recall = set_precision_recall(
+            actual_ids, expected_ids
+        )
+        coverage_f1 = set_f1(actual_ids, expected_ids)
+        classification_accuracy = (
+            sum(
+                actual_by_id.get(task_id, {}).get("classification")
+                == expected_review.get("classification")
+                for task_id, expected_review in expected_by_id.items()
+            )
+            / len(expected_by_id)
+            if expected_by_id
+            else float(not actual_by_id)
+        )
+        reason_precision, reason_recall = set_precision_recall(
+            pair_set(actual_reviews, "task_id", "cited_scheduler_reasons"),
+            pair_set(expected_reviews, "task_id", "cited_scheduler_reasons"),
+        )
+        reason_f1 = set_f1(
+            pair_set(actual_reviews, "task_id", "cited_scheduler_reasons"),
+            pair_set(expected_reviews, "task_id", "cited_scheduler_reasons"),
+        )
+        invariants_pass = float(
+            actual.get("scheduler_assignments_unchanged") is True
+            and actual.get("human_review_required") is True
+        )
+        return {
+            "task_coverage_precision": coverage_precision,
+            "task_coverage_recall": coverage_recall,
+            "task_coverage_f1": coverage_f1,
+            "classification_accuracy": classification_accuracy,
+            "reason_precision": reason_precision,
+            "reason_recall": reason_recall,
+            "reason_f1": reason_f1,
+            "invariants_pass": invariants_pass,
+            "structured_score": (
+                coverage_f1 + classification_accuracy + reason_f1 + invariants_pass
+            ) / 4,
+        }
+
+    if prompt_task == "planner_handover":
+        actual_scheduled = scalar_set(values(actual, "scheduled_task_ids"))
+        expected_scheduled = scalar_set(values(expected, "scheduled_task_ids"))
+        actual_unassigned = scalar_set(values(actual, "unassigned_task_ids"))
+        expected_unassigned = scalar_set(values(expected, "unassigned_task_ids"))
+        scheduled_f1 = set_f1(actual_scheduled, expected_scheduled)
+        unassigned_f1 = set_f1(actual_unassigned, expected_unassigned)
+        actual_blockers = values(actual, "blockers")
+        expected_blockers = values(expected, "blockers")
+        blocker_precision, blocker_recall = set_precision_recall(
+            pair_set(actual_blockers, "task_id", "reasons"),
+            pair_set(expected_blockers, "task_id", "reasons"),
+        )
+        blocker_f1 = set_f1(
+            pair_set(actual_blockers, "task_id", "reasons"),
+            pair_set(expected_blockers, "task_id", "reasons"),
+        )
+        human_review_pass = float(actual.get("human_review_required") is True)
+        return {
+            "scheduled_id_f1": scheduled_f1,
+            "unassigned_id_f1": unassigned_f1,
+            "blocker_precision": blocker_precision,
+            "blocker_recall": blocker_recall,
+            "blocker_reason_f1": blocker_f1,
+            "human_review_pass": human_review_pass,
+            "structured_score": (
+                scheduled_f1
+                + unassigned_f1
+                + blocker_f1
+                + human_review_pass
+            ) / 4,
+        }
+
+    return {"structured_score": float(exact_match(actual, expected))}
