@@ -8,7 +8,7 @@ Versioned prompt registry and schema-validated evaluation for a **synthetic airc
 
 ## Status
 
-**Phases 1–6 complete; Phase 7 pending.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, evaluation harness, and local run records are present. Full-set Qwen3 4B, DeepSeek-R1-Distill-Qwen-7B, and gpt-oss-20b runs and matched prompt-version comparisons for all three models are recorded.
+**Phases 1–7 complete.** The synthetic planning rules, deterministic candidate scheduler, Pydantic contracts, four prompt tasks, `schedule_review` v1/v2, Python registry API, tokenizer-count report, 24-case golden set, evaluation harness, three-model evaluation, error analysis, and report are complete.
 
 The [use-case scenario](./use_case_scenario.md) is illustrative. It does not claim that this system or workflow is deployed at the student's organization, and no operational benefit has been measured.
 
@@ -18,54 +18,102 @@ The [use-case scenario](./use_case_scenario.md) is illustrative. It does not cla
 - [Scalable architecture diagram](./architecture.svg)
 - [Use-case scenario](./use_case_scenario.md)
 
-## Planned repository structure
+## Project structure
 
 ```text
 .
-|-- README.md
+|-- data/             # Synthetic planning rules, golden cases, and data statement
+|-- eval/             # Evaluation CLI, metrics, runner, and results
+|-- models/           # Allowed model IDs and local Ollama names
+|-- registry/         # Versioned YAML prompts and Python registry API
+|-- scheduler/        # Deterministic candidate scheduler
+|-- schemas/          # Pydantic input/output contracts
+|-- tests/            # Automated project tests
+|-- generate_report.py
 |-- implementation_plan.md
-|-- architecture.svg
-|-- scheduler/
-|   `-- planner.py
-|-- registry/
-|   |-- registry.py
-|   |-- prompt_token_counts.json
-|   `-- prompts/
-|       |-- planning_intake.yaml
-|       |-- due_status_explain.yaml
-|       |-- schedule_review_v1.yaml
-|       |-- schedule_review_v2.yaml
-|       `-- planner_handover.yaml
-|-- schemas/
-|   |-- scheduling.py                # Synthetic scheduler contracts
-|   `-- prompts.py                   # Prompt input/output contracts
-|-- data/
-|   |-- SYNTHETIC_PLANNING_SPEC.md
-|   |-- golden_set.jsonl             # >=20 synthetic cases; >=4 edge/adversarial
-|   `-- DATA_STATEMENT.md
-|-- eval/
-|   |-- evaluate.py
-|   |-- metrics.py
-|   `-- results/                     # per-case logs and model summaries
-|-- models/
-|   `-- config.yaml                  # allowed model IDs and runtime settings
-|-- tests/
+|-- report.pdf
+|-- requirements*.txt
 |-- token_count.py
-|-- requirements.txt
-|-- requirements-dev.txt
-|-- report.pdf                       # final Part B report, <=8 pages
-`-- AI_ASSISTANT_USE.md
+`-- README.md
 ```
-
-Empty scaffold directories are shown as planned locations; Git will track them once they contain project files.
 
 ## Scope and data handling
 
-The planned simulation uses fictional aircraft IDs, utilization values, maintenance tasks, due windows, and resource availability. A deterministic scheduler checks the stated project rules and produces candidate slots, unassigned tasks, and conflict reasons. The language model may normalize inputs, explain computed results, identify missing information, and draft a handover; it must not alter or approve the schedule.
+This project simulates a workflow using fictional aircraft IDs, utilization values, maintenance tasks, due windows, and resource availability. A deterministic scheduler checks the stated project rules and produces candidate slots, unassigned tasks, and conflict reasons. The language model may normalize inputs, explain computed results, identify missing information, and draft a handover; it must not alter or approve the schedule.
 
 Use synthetic or properly anonymized data only. Do not commit personal information, real aircraft identifiers, confidential maintenance records, restricted manuals, API keys, or credentials. [data/DATA_STATEMENT.md](./data/DATA_STATEMENT.md) records that no operational data is present yet; update it with actual provenance and handling before adding a dataset. Ground truth and synthetic rules must be reviewed by the student, and any AI assistance must be disclosed accurately in the central declaration.
 
-## Assignment requirements to satisfy
+## Quick start
+
+This is a Python command-line project, not a web or desktop application. Python
+3.10 or newer is required; Python 3.13.9 was used for the recorded test run.
+
+### 1. Create the Python environment
+
+From the repository root, create and activate a virtual environment, then
+install the development dependencies:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+On macOS or Linux, activate it with:
+
+```sh
+source .venv/bin/activate
+```
+
+### 2. Run tests and validate the checked-in cases
+
+These commands do not call a model or require Ollama:
+
+```powershell
+python -m pytest -q
+python data/validate_golden_set.py
+```
+
+To see all evaluator options:
+
+```powershell
+python eval/evaluate.py --help
+```
+
+### 3. Set up local model inference (optional)
+
+Model inference uses [Ollama](https://ollama.com/) by default in the examples
+below. Install and start Ollama, then pull the models you intend to run. Pulling
+all three is required for a complete Phase 6 run; a single model is enough for
+an individual evaluation.
+
+```powershell
+ollama --version
+ollama pull qwen3:4b
+ollama pull deepseek-r1:7b
+ollama pull gpt-oss:20b
+ollama list
+```
+
+The project’s model keys map to these local Ollama names in
+`models/config.yaml`. Models can require substantial memory and disk space;
+inference time depends on the model and hardware. Tests and golden-set
+validation can be run without downloading models.
+
+### 4. Run one evaluation
+
+This evaluates the six `schedule_review` cases with Qwen3 4B and writes a
+per-case JSONL log and summary JSON under `eval/results/`:
+
+```powershell
+python eval/evaluate.py --model qwen3-4b --adapter ollama --prompt-task schedule_review --prompt-version 1.0.0
+```
+
+Use the full Phase 6 runner below to evaluate all registered prompts and
+compare the schedule-review versions across the configured models.
+
+## Assignment requirements implemented
 
 - At least four distinct, versioned prompts with the required metadata and a Python registry API.
 - At least 4,000 prompt tokens in total, with no prompt below 500 tokens; report counts by prompt using at least one target model's tokenizer. Do not pad prompts with filler.
@@ -79,25 +127,36 @@ Use synthetic or properly anonymized data only. Do not commit personal informati
 - Make an evidence-backed migration plan or per-prompt model selection, with regression gates and rollback/canary strategy.
 - Submit the Part B report in the required Anchor / Apply / Analyse / Reflect structure, no more than eight pages, with a data-handling statement and AI-assistant declaration.
 
-## Technology stack and setup
+## Additional reproducibility commands
 
-The project uses Python 3.10+, Pydantic v2, PyYAML, and Hugging Face `tokenizers`. Pytest is used for development tests. Python 3.13.9 with Pydantic 2.12.4 and pytest 8.4.2 was used to verify the current implementation.
+The project uses Pydantic v2, PyYAML, Hugging Face `tokenizers`, and pytest.
+Python 3.13.9 with Pydantic 2.12.4 and pytest 8.4.2 was used to verify the
+current implementation. The following commands are available from the
+repository root:
 
 ```powershell
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
 python token_count.py
-python data/generate_golden_set.py
 python data/validate_golden_set.py
 python eval/run_phase6.py
 python generate_report.py
 ```
 
+The checked-in golden set can be rebuilt intentionally with:
+
+```powershell
+python data/generate_golden_set.py
+python data/validate_golden_set.py
+```
+
+Regeneration overwrites `data/golden_set.jsonl`; it is not needed for normal
+setup or evaluation.
+
 The token counter uses a pinned revision of the `Qwen/Qwen3-4B` tokenizer and records each prompt's system-plus-template token count in `registry/prompt_token_counts.json`. Template variables remain unexpanded in these reported counts. The command fails if any current prompt is below 500 tokens or their total is below 4,000.
 
-The Phase 5 evaluation harness and Phase 6 model runner are implemented.
-The runner reports task-quality scores, schema validity, exact match, repair
-attempts, P50/P95 latency, token usage, and hosted cost.
+`eval/evaluate.py` runs an individual model evaluation; `eval/run_phase6.py`
+orchestrates the full benchmark. Results include task-quality scores, schema
+validity, exact match, repair attempts, latency, token usage, and applicable
+hosted cost.
 
 ## Phase 6 model evaluation
 
@@ -114,6 +173,28 @@ and summaries under `eval/results/phase6_manifest.json`. Models not installed
 locally and incomplete runs are marked `NOT_RUN`; results are never estimated.
 Standalone runs made with `eval/evaluate.py` also write per-case logs and summaries
 under `eval/results/`; completed full-set runs are recorded in the Phase 6 manifest.
+
+### Run an individual prompt/version comparison
+
+Use the model key, task, and version to run one prompt configuration at a time.
+The following commands rerun `schedule_review` v1 and v2 separately for each
+model; each run evaluates the six registered schedule-review cases and writes
+its own JSONL log and summary under `eval/results/`.
+
+```powershell
+python eval/evaluate.py --model qwen3-4b --adapter ollama --prompt-task schedule_review --prompt-version 1.0.0
+python eval/evaluate.py --model qwen3-4b --adapter ollama --prompt-task schedule_review --prompt-version 2.0.0
+
+python eval/evaluate.py --model deepseek-r1-distill-qwen-7b --adapter ollama --prompt-task schedule_review --prompt-version 1.0.0
+python eval/evaluate.py --model deepseek-r1-distill-qwen-7b --adapter ollama --prompt-task schedule_review --prompt-version 2.0.0
+
+python eval/evaluate.py --model gpt-oss-20b --adapter ollama --prompt-task schedule_review --prompt-version 1.0.0
+python eval/evaluate.py --model gpt-oss-20b --adapter ollama --prompt-task schedule_review --prompt-version 2.0.0
+```
+
+For a different task, replace `schedule_review` with `planning_intake`,
+`due_status_explain`, or `planner_handover`; use a version registered for that
+task. See all supported options with `python eval/evaluate.py --help`.
 
 **Recorded outcome:** Three local CPU full-set runs completed all 24 cases using
 Ollama 0.40.19 and the same generation settings. Qwen3 4B (`Q4_K_M`) achieved
@@ -134,8 +215,23 @@ were reused from their full-set runs and matched against v1 on the same six
 cases. gpt-oss achieved 100% first-pass and post-repair validity and 100% task
 quality for both versions, but 0% exact match for both; v1 P50/P95 latency was
 74.9/129.3 s and v2 was 66.6/102.1 s. None of the three models achieved exact
-matches in these prompt-version comparisons. These results do not support a
-model recommendation; Phase 7 must analyze the failures.
+matches in these prompt-version comparisons.
+
+## Phase 7 analysis and conclusion
+
+Across the 72 selected full-set predictions, first-pass schema validity was
+62.5%, post-repair validity was 66.7%, and exact match was 0%. Of 27 repair
+attempts, three produced valid outputs. Qwen frequently returned input-shaped
+objects, DeepSeek confused status labels with scheduler reason codes, and
+gpt-oss had no schema failures but still missed exact ground truth.
+
+The task-quality score is a partial-field heuristic, not a human-validated
+semantic measure: it can penalize concise paraphrases and can give full credit
+when explanation or open-question details differ. No model is selected for
+authoritative use. The deterministic scheduler remains the source of truth;
+gpt-oss is only a candidate for further offline, human-reviewed evaluation.
+The [four-page report](./report.pdf) documents representative failures,
+limitations, and proposed regression and rollback gates.
 
 ## AI-use record
 

@@ -299,6 +299,8 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 
 **Exit check:** All claims are supported by recorded evidence, limitations are explicit, and the report and repository satisfy the assignment requirements.
 
+**Recorded outcome:** Across 72 selected full-set predictions, first-pass schema validity was 62.5%, post-repair validity was 66.7%, and exact match was 0%. Of 27 repair attempts, three produced schema-valid outputs. Qwen's repeated input-shaped outputs and DeepSeek's confusion between status labels and scheduler reason codes are representative failures. gpt-oss had 100% full-set schema validity but 0% exact match. The task-quality score is a partial-field heuristic and is not a human-validated semantic measure. No model is selected for authoritative use; the deterministic scheduler remains the source of truth, and gpt-oss is only a candidate for further offline, human-reviewed evaluation. The four-page `report.pdf` records the failure analysis, limitations, and proposed gates and rollback plan.
+
 ## 12. Acceptance checklist
 
 - [x] Four distinct versioned prompt tasks; each >=500 tokens and total >=4,000 measured tokens, with counts reported using a target tokenizer.
@@ -310,7 +312,7 @@ The phases are ordered so that later work depends on reviewed outputs from earli
 - [x] One-command reproducible evaluation and per-case logs.
 - [x] Full-set evaluation on at least one allowed Qwen, one allowed DeepSeek, and `gpt-oss-20b` model; runtime details recorded.
 - [x] First-pass and post-repair validity, exact-match quality, P50/P95 latency, token usage, and applicable local cost (none) recorded for the completed run.
-- [ ] Error analysis and evidence-based model selection or migration, including gates and rollback.
-- [ ] Report <=8 pages, required headings, data-handling statement, and centralized AI-use declaration.
+- [x] Error analysis and evidence-based model selection or migration, including gates and rollback.
+- [x] Report <=8 pages, required headings, data-handling statement, and centralized AI-use declaration.
 
-**Current state:** Phases 1–6 are complete. Full-set Qwen3 4B, DeepSeek-R1-Distill-Qwen-7B, and gpt-oss-20b runs and matched prompt-version comparisons for all three models are recorded. All three full-set runs had 0% exact match; the Phase 7 error analysis, report, and model recommendation remain pending.
+**Current state:** Phases 1–7 are complete. Full-set runs, matched prompt-version comparisons, failure analysis, and the four-page report are recorded. No model is recommended for authoritative use; the deterministic scheduler remains authoritative.
